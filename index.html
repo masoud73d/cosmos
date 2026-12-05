@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" class="dark">
 <head>
@@ -132,6 +131,45 @@
             transform: translateY(-4px);
             border-color: rgba(99, 102, 241, 0.5);
             box-shadow: 0 12px 30px -10px rgba(59, 130, 246, 0.3);
+        }
+
+
+        /* قاب شیشه‌ای اختصاصی برای نمایش اجرام آسمانی */
+        .planet-art-shell {
+            position: relative;
+            isolation: isolate;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 22% 18%, rgba(125, 211, 252, .18), transparent 42%),
+                radial-gradient(circle at 82% 86%, rgba(167, 139, 250, .17), transparent 45%),
+                linear-gradient(145deg, rgba(30, 41, 79, .76), rgba(7, 12, 29, .92));
+            border: 1px solid rgba(191, 219, 254, .22);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.13), 0 12px 30px rgba(2, 6, 23, .28);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        .planet-art-shell::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(135deg, rgba(255,255,255,.13), transparent 36%, transparent 70%, rgba(129,140,248,.09));
+            z-index: -1;
+        }
+        .planet-art-shell svg {
+            filter: drop-shadow(0 8px 13px rgba(0,0,0,.35));
+            overflow: visible;
+        }
+        .glass-card {
+            background:
+                radial-gradient(circle at 100% 0%, rgba(99,102,241,.13), transparent 42%),
+                linear-gradient(145deg, rgba(28, 38, 78, .78), rgba(8, 13, 31, .9));
+            border: 1px solid rgba(165, 180, 252, .17);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 14px 34px rgba(2,6,23,.18);
+        }
+        .glass-card:hover {
+            border-color: rgba(129, 140, 248, .58);
+            box-shadow: 0 18px 42px rgba(59,130,246,.18), inset 0 1px 0 rgba(255,255,255,.12);
         }
 
         /* اعداد فارسی */
@@ -557,6 +595,73 @@
             spacecraft: `<svg viewBox="0 0 200 200" class="w-full h-full"><ellipse cx="100" cy="95" rx="45" ry="20" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/><line x1="100" y1="95" x2="100" y2="45" stroke="#cbd5e1" stroke-width="3"/><line x1="100" y1="115" x2="155" y2="155" stroke="#94a3b8" stroke-width="3"/><line x1="100" y1="115" x2="45" y2="150" stroke="#94a3b8" stroke-width="3"/><rect x="85" y="108" width="30" height="22" rx="4" fill="#475569"/></svg>`,
             observable_universe: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="uniG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="70%" stop-color="#312e81"/><stop offset="92%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/></radialGradient></defs><circle cx="100" cy="100" r="88" fill="url(#uniG)" stroke="#fbbf24" stroke-width="2"/><path d="M50 70 Q100 100 150 65 M45 125 Q100 95 155 130 M85 40 Q100 100 80 160 M120 40 Q100 100 125 160" stroke="#a5b4fc" stroke-width="1.5" fill="none" opacity="0.65"/></svg>`
         };
+
+
+        // رندر اختصاصی سیاره‌ها با نورپردازی، بافت سطح و اتمسفر چندلایه
+        function createRealisticOrb(key) {
+            const palettes = {
+                sun: ["#fff7c2","#ffc247","#f47724","#9b321c"],
+                mercury: ["#d9d4c9","#9a9388","#625d58","#292b31"],
+                venus: ["#fff0bd","#e8bd72","#b77b3f","#70452e"],
+                earth: ["#8ce8ff","#278bd7","#1452a0","#10234d"],
+                moon: ["#f1f0e9","#b8b8b2","#777a80","#343941"],
+                mars: ["#ffd0a0","#d66b43","#9e402e","#4f2826"],
+                jupiter: ["#ffe0b6","#d9a77c","#a96848","#593b36"],
+                europa: ["#f5f7ef","#d6d6c6","#a68c78","#4b5663"],
+                saturn: ["#fff0bd","#e5c27c","#b28a52","#69513e"],
+                titan: ["#ffe0a0","#d69a43","#9b6329","#493426"],
+                uranus: ["#e2ffff","#9ce5e8","#4cb7c8","#245a75"],
+                neptune: ["#a9d8ff","#367fe0","#1746a7","#101d5c"],
+                pluto: ["#f0dfc8","#bba995","#81766d","#3d3a3b"]
+            };
+            const p = palettes[key];
+            if (!p) return "";
+            const id = "orb-" + key;
+            const details = {
+                mercury: '<g fill="#4a4948" opacity=".55"><ellipse cx="70" cy="82" rx="13" ry="9"/><ellipse cx="127" cy="65" rx="8" ry="6"/><ellipse cx="119" cy="128" rx="17" ry="12"/><ellipse cx="77" cy="139" rx="7" ry="5"/><circle cx="92" cy="54" r="4"/></g><g fill="none" stroke="#e6ded1" stroke-width="2" opacity=".24"><ellipse cx="70" cy="82" rx="16" ry="11"/><ellipse cx="119" cy="128" rx="20" ry="14"/></g>',
+                venus: '<g fill="none" stroke="#fff0bd" stroke-width="9" opacity=".35"><path d="M25 69 Q80 42 174 75"/><path d="M23 104 Q100 75 178 112"/><path d="M34 140 Q95 112 164 147"/></g><g fill="none" stroke="#a96c3c" stroke-width="4" opacity=".22"><path d="M31 87 Q93 62 169 91"/><path d="M38 124 Q106 100 165 128"/></g>',
+                earth: '<g fill="#4eae83" opacity=".95"><path d="M53 62l18-13 22 7 8 15-13 9-5 18-17 2-9-15-16-5z"/><path d="M112 108l18-11 20 8 8 18-12 17-17 8-13-14z"/><path d="M77 128l12-5 10 12-8 15-13-4z"/></g><g fill="none" stroke="#fff" stroke-width="4" opacity=".58"><path d="M36 83 Q86 57 160 77"/><path d="M47 125 Q103 101 159 120"/></g><path d="M44 56 Q85 28 127 48" fill="none" stroke="#d8fbff" stroke-width="5" opacity=".55"/>',
+                moon: '<g fill="#62676d" opacity=".55"><ellipse cx="70" cy="78" rx="12" ry="8"/><ellipse cx="126" cy="70" rx="8" ry="6"/><ellipse cx="112" cy="124" rx="16" ry="11"/><circle cx="78" cy="135" r="6"/><circle cx="143" cy="105" r="5"/></g><g fill="none" stroke="#f4f1e8" stroke-width="2" opacity=".3"><ellipse cx="70" cy="78" rx="15" ry="10"/><ellipse cx="112" cy="124" rx="19" ry="14"/></g>',
+                mars: '<g fill="#7e3329" opacity=".52"><path d="M50 86q20-18 40-3l-9 13-27 4z"/><ellipse cx="126" cy="119" rx="19" ry="9"/><path d="M78 137l17-12 12 7-14 14z"/></g><path d="M40 57 Q91 30 145 54" fill="none" stroke="#ffe0bf" stroke-width="8" opacity=".55"/><path d="M48 151 Q100 166 151 139" fill="none" stroke="#f4a17d" stroke-width="5" opacity=".32"/>',
+                jupiter: '<g fill="none" stroke-linecap="round"><path d="M24 69 Q100 53 176 70" stroke="#f5d5ad" stroke-width="13" opacity=".8"/><path d="M22 91 Q100 104 178 88" stroke="#8c5142" stroke-width="12" opacity=".65"/><path d="M23 117 Q100 105 177 121" stroke="#f1c69e" stroke-width="14" opacity=".75"/><path d="M35 143 Q105 154 164 137" stroke="#8d5948" stroke-width="8" opacity=".55"/></g><ellipse cx="128" cy="113" rx="18" ry="11" fill="#b84e39" stroke="#f0b18a" stroke-width="3"/>',
+                europa: '<g fill="none" stroke-linecap="round"><path d="M37 67 Q78 91 157 53 M31 111 Q92 85 169 123 M56 156 Q91 120 148 142 M69 37 Q95 82 125 164" stroke="#9d665b" stroke-width="2.8" opacity=".72"/><path d="M38 70 Q78 94 157 56 M34 114 Q92 88 168 126" stroke="#fff4e6" stroke-width="1" opacity=".8"/></g>',
+                saturn: '<g fill="none" stroke-linecap="round"><path d="M31 79 Q105 58 190 82" stroke="#f8e5ad" stroke-width="8" opacity=".8"/><path d="M28 103 Q107 119 193 98" stroke="#9b744e" stroke-width="7" opacity=".45"/><path d="M38 126 Q108 111 184 128" stroke="#f4d99e" stroke-width="6" opacity=".7"/></g>',
+                titan: '<g fill="none" stroke="#f6c46f" stroke-width="5" opacity=".3"><path d="M36 80 Q91 52 162 82"/><path d="M39 116 Q100 92 159 122"/></g><g fill="#8d552b" opacity=".5"><path d="M72 120q17-13 28-2l-8 12-18 2z"/><ellipse cx="133" cy="80" rx="11" ry="6"/></g>',
+                uranus: '<g fill="none" stroke="#e3ffff" stroke-width="5" opacity=".38"><path d="M34 75 Q100 58 166 76"/><path d="M31 111 Q100 124 169 109"/><path d="M47 139 Q102 148 153 137"/></g>',
+                neptune: '<g fill="none" stroke="#b7d9ff" stroke-width="5" opacity=".42"><path d="M30 72 Q100 55 171 76"/><path d="M28 111 Q100 125 172 107"/><path d="M45 142 Q105 132 158 145"/></g><ellipse cx="120" cy="113" rx="17" ry="9" fill="#172f78" opacity=".8"/>',
+                pluto: '<path d="M48 75 Q78 56 105 71 Q122 83 145 70" fill="none" stroke="#f5e8d7" stroke-width="13" opacity=".78"/><path d="M56 126 Q91 110 126 130" fill="none" stroke="#625c58" stroke-width="8" opacity=".45"/>'
+            };
+            const isSaturn = key === "saturn";
+            const isSun = key === "sun";
+            const ringBack = isSaturn ? '<ellipse cx="100" cy="102" rx="91" ry="27" transform="rotate(-17 100 102)" fill="none" stroke="#c7a46d" stroke-width="19" opacity=".45"/><ellipse cx="100" cy="102" rx="83" ry="23" transform="rotate(-17 100 102)" fill="none" stroke="#f4dfae" stroke-width="9" opacity=".8"/>' : '';
+            const ringFront = isSaturn ? '<path d="M15 128 A91 27 -17 0 0 185 76" fill="none" stroke="#e9c98d" stroke-width="10" opacity=".9"/>' : '';
+            return `<svg viewBox="0 0 200 200" role="img" aria-label="${key}" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <radialGradient id="${id}-surface" cx="34%" cy="28%" r="76%"><stop offset="0%" stop-color="${p[0]}"/><stop offset="43%" stop-color="${p[1]}"/><stop offset="78%" stop-color="${p[2]}"/><stop offset="100%" stop-color="${p[3]}"/></radialGradient>
+                    <radialGradient id="${id}-shade" cx="30%" cy="24%" r="76%"><stop offset="42%" stop-color="#fff" stop-opacity="0"/><stop offset="78%" stop-color="#07101e" stop-opacity=".08"/><stop offset="100%" stop-color="#020617" stop-opacity=".82"/></radialGradient>
+                    <linearGradient id="${id}-shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".58"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+                    <clipPath id="${id}-clip"><circle cx="100" cy="100" r="${isSun ? 68 : 65}"/></clipPath>
+                    <filter id="${id}-glow"><feGaussianBlur stdDeviation="8"/></filter>
+                </defs>
+                <circle cx="100" cy="103" r="78" fill="${p[1]}" opacity=".22" filter="url(#${id}-glow)"/>
+                ${ringBack}
+                <circle cx="100" cy="100" r="${isSun ? 72 : 68}" fill="none" stroke="${p[0]}" stroke-width="2" opacity=".3"/>
+                <circle cx="100" cy="100" r="${isSun ? 68 : 65}" fill="url(#${id}-surface)"/>
+                <g clip-path="url(#${id}-clip)">
+                    ${details[key] || ''}
+                    <circle cx="100" cy="100" r="65" fill="url(#${id}-shade)"/>
+                    <ellipse cx="77" cy="54" rx="42" ry="18" fill="url(#${id}-shine)" transform="rotate(-25 77 54)"/>
+                    <path d="M42 45 Q84 20 126 40" fill="none" stroke="#fff" stroke-width="2" opacity=".18"/>
+                </g>
+                ${isSun ? '<g fill="none" stroke="#ffb347" stroke-width="2" opacity=".55"><circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="84" stroke-dasharray="3 8"/></g>' : ''}
+                ${ringFront}
+                <circle cx="100" cy="100" r="${isSun ? 68 : 65}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.5"/>
+            </svg>`;
+        }
+
+        ["sun","mercury","venus","earth","moon","mars","jupiter","europa","saturn","titan","uranus","neptune","pluto"].forEach(key => {
+            svgArtworks[key] = createRealisticOrb(key);
+        });
 
         // ==========================================
         // ۲. داده‌های نوار مقیاس لگاریتمی کیهانی (10^7 تا 10^27 متر)
@@ -1860,7 +1965,7 @@
 
                         <!-- تصویر برداری و عنوان -->
                         <div class="flex items-center gap-4 mb-3">
-                            <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-2xl bg-space-950/80 border border-slate-800 p-2 flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+                            <div class="planet-art-shell w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl p-1.5 flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
                                 ${item.art}
                             </div>
                             <div>
