@@ -811,6 +811,11 @@
                     <linearGradient id="${id}-shine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".58"/><stop offset=".35" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
                     <clipPath id="${id}-clip"><circle cx="100" cy="100" r="${isSun ? 68 : 65}"/></clipPath>
                     <filter id="${id}-glow"><feGaussianBlur stdDeviation="8"/></filter>
+                    <filter id="${id}-texture" x="-10%" y="-10%" width="120%" height="120%">
+                        <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" seed="8" result="grain"/>
+                        <feColorMatrix in="grain" type="saturate" values="0" result="mono"/>
+                        <feComponentTransfer in="mono"><feFuncA type="table" tableValues="0 .19"/></feComponentTransfer>
+                    </filter>
                 </defs>
                 <circle cx="100" cy="103" r="78" fill="${p[1]}" opacity=".22" filter="url(#${id}-glow)"/>
                 ${ringBack}
@@ -818,12 +823,14 @@
                 <circle cx="100" cy="100" r="${isSun ? 68 : 65}" fill="url(#${id}-surface)"/>
                 <g clip-path="url(#${id}-clip)">
                     ${details[key] || ''}
+                    <circle cx="100" cy="100" r="65" fill="#dbeafe" filter="url(#${id}-texture)" opacity=".34" style="mix-blend-mode:soft-light"/>
                     <circle cx="100" cy="100" r="65" fill="url(#${id}-shade)"/>
                     <ellipse cx="77" cy="54" rx="42" ry="18" fill="url(#${id}-shine)" transform="rotate(-25 77 54)"/>
                     <path d="M42 45 Q84 20 126 40" fill="none" stroke="#fff" stroke-width="2" opacity=".18"/>
                 </g>
                 ${isSun ? '<g fill="none" stroke="#ffb347" stroke-width="2" opacity=".55"><circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="84" stroke-dasharray="3 8"/></g>' : ''}
                 ${ringFront}
+                ${["earth","venus","mars","neptune","uranus"].includes(key) ? `<circle cx="100" cy="100" r="67" fill="none" stroke="${p[0]}" stroke-width="5" opacity=".22" filter="url(#${id}-glow)"/>` : ''}
                 <circle cx="100" cy="100" r="${isSun ? 68 : 65}" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.5"/>
             </svg>`;
         }
