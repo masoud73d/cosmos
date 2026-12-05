@@ -370,7 +370,18 @@
         #modalArtwork { background:radial-gradient(circle at 50% 50%,rgba(94,147,205,.12),transparent 68%); }
 
 .concept-glass-art{overflow:visible;filter:drop-shadow(0 13px 22px rgba(0,0,0,.4))}.cosmos-card-planet .concept-glass-art{transform:scale(.96)}#modalArtwork .concept-glass-art{max-width:330px;margin:auto}
-    </style>
+    
+        /* Header title contrast fix */
+        header h1 {
+            background: linear-gradient(100deg, #fff7cf 0%, #ffd36e 42%, #8fe7ff 100%) !important;
+            background-clip: text !important;
+            -webkit-background-clip: text !important;
+            color: #fff2c4 !important;
+            -webkit-text-fill-color: transparent !important;
+            text-shadow: 0 2px 12px rgba(255, 190, 80, .24), 0 0 22px rgba(105, 213, 255, .22) !important;
+            filter: drop-shadow(0 1px 3px rgba(0,0,0,.7));
+        }
+</style>
 </head>
 <body class="min-h-screen flex flex-col relative selection:bg-indigo-500 selection:text-white">
 
