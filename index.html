@@ -1,0 +1,2131 @@
+```html
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دانشنامه جامع کیهان‌شناسی و نجوم | از زمین تا مرزهای جهان قابل مشاهده</title>
+    <!-- بارگذاری Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- بارگذاری فونت وزیرمتن برای تایپوگرافی استاندارد و خوانای فارسی -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#04060e',
+                            900: '#090d1e',
+                            800: '#111836',
+                            700: '#1c2652',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'spin-slow': 'spin 40s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* استایل‌های سفارشی برای اسلایدر لگاریتمی و اسکرول‌بار */
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #04060e;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        /* اسکرول‌بار سفارشی */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090d1e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #28356b;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3b82f6;
+        }
+
+        /* طراحی اسلایدر مقیاس کیهانی */
+        input[type="range"].cosmic-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 10px;
+            background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+            border-radius: 9999px;
+            outline: none;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+        }
+
+        input[type="range"].cosmic-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 4px solid #6366f1;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.9);
+            cursor: grab;
+            transition: transform 0.15s ease;
+        }
+
+        input[type="range"].cosmic-slider::-webkit-slider-thumb:active {
+            cursor: grabbing;
+            transform: scale(1.2);
+        }
+
+        input[type="range"].cosmic-slider::-moz-range-thumb {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 4px solid #6366f1;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.9);
+            cursor: grab;
+        }
+
+        /* افکت شیشه‌ای مدرن */
+        .glass-panel {
+            background: rgba(17, 24, 54, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .glass-card {
+            background: linear-gradient(145deg, rgba(23, 32, 70, 0.75) 0%, rgba(11, 16, 38, 0.85) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 12px 30px -10px rgba(59, 130, 246, 0.3);
+        }
+
+        /* اعداد فارسی */
+        .persian-nums {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-indigo-500 selection:text-white">
+
+    <!-- بوم پس‌زمینه ستارگان متحرک -->
+    <canvas id="starfieldCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+    <!-- هدر و نوار ناوبری اصلی (غیرثابت برای اسکرول طبیعی صفحه) -->
+    <header class="relative z-30 glass-panel border-b border-slate-800/80 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- لوگو و عنوان -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3 cursor-pointer" onclick="resetFilters()">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-amber-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                            <svg class="w-6 h-6 text-white animate-spin-slow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                                <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-30 12 12)"/>
+                                <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(30 12 12)"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-lg sm:text-xl font-extrabold bg-clip-text text-transparent bg-gradient-to-l from-white via-indigo-200 to-indigo-400">
+                                اطلس جامع کیهان
+                            </h1>
+                            <p class="text-[11px] sm:text-xs text-slate-400">دانشنامه تعاملی نجوم و کیهان‌شناسی</p>
+                        </div>
+                    </div>
+
+                    <!-- دکمه مقایسه اجرام در موبایل -->
+                    <button onclick="openCompareModal()" class="md:hidden px-3 py-2 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-500/40 text-indigo-200 text-xs font-medium flex items-center gap-1.5 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                        <span>مقایسه</span>
+                    </button>
+                </div>
+
+                <!-- نوار جستجو و دکمه مقایسه دسکتاپ -->
+                <div class="flex items-center gap-2 sm:gap-3 w-full md:w-auto">
+                    <div class="relative flex-1 md:w-72">
+                        <input type="text" id="searchInput" placeholder="جستجوی سیاره، کهکشان، سیاهچاله..." 
+                            class="w-full bg-space-900/90 border border-slate-700/80 focus:border-indigo-500 rounded-xl py-2 pr-9 pl-8 text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 transition">
+                        <svg class="w-4 h-4 text-slate-400 absolute right-3 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute left-2.5 top-2.5 text-slate-400 hover:text-white">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+
+                    <button onclick="openCompareModal()" class="hidden md:flex px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-sm font-medium items-center gap-2 shadow-lg shadow-indigo-600/25 transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                        <span>مقایسه‌گر اجرام</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- بخش اصلی محتوا -->
+    <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+        <!-- ۱. بخش نوار مقیاس تعاملی کیهانی (Cosmic Scale Slider) -->
+        <section aria-label="نوار مقیاس تعاملی کیهانی" class="glass-panel rounded-3xl p-4 sm:p-6 lg:p-8 shadow-2xl border border-indigo-500/20 relative overflow-hidden">
+            <!-- هاله نور پس‌زمینه -->
+            <div class="absolute -top-24 -left-24 w-64 h-64 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold mb-2">
+                        <span class="w-2 h-2 rounded-full bg-indigo-400 animate-ping"></span>
+                        کاوشگر لگاریتمی ابعاد کیهان
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white">نوار مقیاس کیهانی: از زمین تا مرز جهان قابل مشاهده</h2>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-1">اسلایدر زیر را حرکت دهید تا ابعاد جهان را در توان‌های ۱۰ (از ۱۰⁷ متر تا ۱۰²⁷ متر) به صورت بصری مقایسه کنید.</p>
+                </div>
+
+                <!-- دکمه‌های گام به گام مقیاس -->
+                <div class="flex items-center gap-2 self-start lg:self-center">
+                    <button onclick="stepScale(-1)" class="px-3 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition flex items-center gap-1">
+                        <span>کوچک‌تر</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                    <button onclick="stepScale(1)" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-medium transition flex items-center gap-1 shadow-md shadow-indigo-600/30">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        <span>بزرگ‌تر</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- کنترل‌گر اسلایدر (منتقل شده به بالای بخش مقیاس، زیر باکس جستجو) -->
+            <div class="mb-6 bg-space-950/60 p-3.5 sm:p-4 rounded-2xl border border-indigo-500/20 space-y-2">
+                <div class="flex justify-between text-xs font-medium text-slate-300 px-1">
+                    <span>زمین (10⁷ m)</span>
+                    <span class="hidden sm:inline">منظومه شمسی (10¹³ m)</span>
+                    <span class="hidden md:inline">سحابی‌ها (10¹⁷ m)</span>
+                    <span class="hidden sm:inline">راه شیری (10²¹ m)</span>
+                    <span>جهان قابل مشاهده (10²⁷ m)</span>
+                </div>
+                <input type="range" id="cosmicScaleSlider" min="0" max="11" step="1" value="0" class="cosmic-slider" aria-label="تغییر مقیاس کیهانی">
+                <!-- نشانگرهای گام‌ها -->
+                <div id="scaleTicks" class="flex justify-between px-2 pt-1">
+                    <!-- توسط JS پر می‌شود -->
+                </div>
+            </div>
+
+            <!-- نمایشگر بصری و اطلاعاتی مقیاس -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-space-950/70 rounded-2xl p-4 sm:p-6 border border-slate-800/80">
+                <!-- صحنه نمایش بصری (SVG پویا با چیدمان عمودی مجزا برای جلوگیری از هم‌پوشانی با متن) -->
+                <div class="lg:col-span-5 flex flex-col justify-between relative min-h-[230px] sm:min-h-[260px] rounded-2xl bg-gradient-to-b from-space-900 to-space-950 border border-slate-800/90 overflow-hidden p-4 gap-3">
+                    <!-- شبکه مختصات پس‌زمینه -->
+                    <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(#6366f1 1px, transparent 1px); background-size: 20px 20px;"></div>
+                    
+                    <!-- کانتینر SVG جرم انتخابی در اسلایدر (محدود شده به مرکز بخش بالایی) -->
+                    <div class="relative z-10 flex-1 flex items-center justify-center w-full overflow-hidden py-1">
+                        <div id="scaleVisualContainer" class="w-32 h-32 sm:w-40 sm:h-40 max-w-[135px] max-h-[135px] sm:max-w-[165px] sm:max-h-[165px] flex items-center justify-center transition-all duration-500 animate-float">
+                            <!-- محتوای SVG توسط جاوااسکریپت تزریق می‌شود -->
+                        </div>
+                    </div>
+
+                    <!-- خط‌کش مقیاس پایین باکس (جدا شده از تصویر گرافیکی) -->
+                    <div class="relative z-10 w-full flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 border-t border-slate-800/90 pt-2 bg-space-950/50 rounded-b-xl">
+                        <span class="shrink-0">مقیاس نمایی: <strong id="scaleExponentBadge" class="text-indigo-400 dir-ltr inline-block">10⁷ m</strong></span>
+                        <span id="scaleLightTime" class="text-amber-300/90 text-left leading-snug">زمان عبور نور: ۰.۰۴ ثانیه</span>
+                    </div>
+                </div>
+
+                <!-- توضیحات علمی مقیاس فعلی -->
+                <div class="lg:col-span-7 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 id="scaleTitle" class="text-xl sm:text-2xl font-extrabold text-white leading-snug">سیاره زمین (Earth)</h3>
+                        <span id="scaleCategoryBadge" class="px-3 py-1 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-500/30 text-xs font-semibold">
+                            سیاره سنگی
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                        <div class="bg-space-900/90 p-3 rounded-xl border border-slate-800 min-w-0">
+                            <span class="block text-[11px] text-slate-400 mb-0.5">قطر تقریبی</span>
+                            <span id="scaleDiameter" class="block text-xs sm:text-sm font-bold text-emerald-400 persian-nums break-words leading-snug">۱۲,۷۴۲ کیلومتر</span>
+                        </div>
+                        <div class="bg-space-900/90 p-3 rounded-xl border border-slate-800 min-w-0">
+                            <span class="block text-[11px] text-slate-400 mb-0.5">نسبت به زمین</span>
+                            <span id="scaleRatio" class="block text-xs sm:text-sm font-bold text-indigo-300 persian-nums break-words leading-snug">۱ برابر</span>
+                        </div>
+                        <div class="bg-space-900/90 p-3 rounded-xl border border-slate-800 min-w-0">
+                            <span class="block text-[11px] text-slate-400 mb-0.5">مقایسه با مرحله قبل</span>
+                            <span id="scaleComparison" class="block text-xs sm:text-sm font-semibold text-amber-300 break-words leading-snug">نقطه شروع کیهانی</span>
+                        </div>
+                    </div>
+
+                    <p id="scaleDescription" class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                        تنها جرم شناخته شده در کیهان که میزبان حیات است. زمین با قطری حدود ۱۲.۷ هزار کیلومتر، سومین سیاره از خورشید و بزرگ‌ترین سیاره سنگی منظومه شمسی است.
+                    </p>
+
+                    <div class="pt-1 flex flex-wrap items-center gap-3">
+                        <button id="scaleDetailBtn" onclick="openScaleLinkedEntity()" class="px-4 py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/40 text-indigo-200 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                            <span>مشاهده پرونده کامل علمی</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ۲. بخش ناوبری دسته‌بندی‌ها (منوی کشویی موبایل + تب‌های دسکتاپ بدون اسکرول افقی) -->
+        <section aria-label="دسته‌بندی‌های دانشنامه" class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+                        <span class="w-2.5 h-6 rounded-full bg-gradient-to-b from-indigo-400 to-purple-600 inline-block"></span>
+                        بخش‌های دانشنامه کیهانی
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-0.5">برای مشاهده مشخصات فیزیکی، ساختار داخلی و شگفتی‌های علمی، روی هر کارت کلیک کنید.</p>
+                </div>
+
+                <!-- آمار نتایج فیلتر شده -->
+                <div class="text-xs text-slate-400 bg-space-900/80 px-3 py-1.5 rounded-lg border border-slate-800 self-start sm:self-auto">
+                    نمایش <span id="itemsCount" class="font-bold text-indigo-400 persian-nums">0</span> مدخل علمی
+                </div>
+            </div>
+
+            <!-- منوی کشویی برای موبایل (جلوگیری از شلوغی و اسکرول افقی) -->
+            <div class="block lg:hidden">
+                <label for="mobileCategorySelect" class="sr-only">انتخاب دسته‌بندی</label>
+                <div class="relative">
+                    <select id="mobileCategorySelect" onchange="selectCategory(this.value)" 
+                        class="w-full appearance-none bg-space-800 border border-indigo-500/40 text-white rounded-2xl px-4 py-3.5 pr-4 pl-10 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-lg">
+                        <option value="all">🌌 همه سرفصل‌های کیهانی (نمای جامع)</option>
+                        <option value="solar">🪐 سیاره‌ها، قمرها و خورشید</option>
+                        <option value="stars">✨ ستاره‌ها، سحابی‌ها و کهکشان‌ها</option>
+                        <option value="blackholes">🕳️ سیاهچاله‌ها و ستاره‌های نوترونی</option>
+                        <option value="cosmology">💥 نظریه‌های شکل‌گیری و تحول کیهان</option>
+                        <option value="missions">🛰️ ماموریت‌های فضایی و تلسکوپ‌ها</option>
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center px-3 text-indigo-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تب‌های سریع دسته‌بندی برای دسکتاپ (چندخطی و منعطف بدون نیاز به اسکرول افقی) -->
+            <div id="desktopCategoryTabs" class="hidden lg:flex flex-wrap items-center gap-2.5">
+                <button data-cat="all" onclick="selectCategory('all')" class="cat-tab active px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-indigo-600 text-white shadow-lg shadow-indigo-600/30">
+                    <span>🌌 همه سرفصل‌ها</span>
+                </button>
+                <button data-cat="solar" onclick="selectCategory('solar')" class="cat-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-space-800/80 hover:bg-space-700 text-slate-300 border border-slate-700/70">
+                    <span>🪐 سیاره‌ها، قمرها و خورشید</span>
+                </button>
+                <button data-cat="stars" onclick="selectCategory('stars')" class="cat-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-space-800/80 hover:bg-space-700 text-slate-300 border border-slate-700/70">
+                    <span>✨ ستاره‌ها، سحابی‌ها و کهکشان‌ها</span>
+                </button>
+                <button data-cat="blackholes" onclick="selectCategory('blackholes')" class="cat-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-space-800/80 hover:bg-space-700 text-slate-300 border border-slate-700/70">
+                    <span>🕳️ سیاهچاله‌ها و ستاره‌های نوترونی</span>
+                </button>
+                <button data-cat="cosmology" onclick="selectCategory('cosmology')" class="cat-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-space-800/80 hover:bg-space-700 text-slate-300 border border-slate-700/70">
+                    <span>💥 نظریه‌های شکل‌گیری و تحول کیهان</span>
+                </button>
+                <button data-cat="missions" onclick="selectCategory('missions')" class="cat-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-space-800/80 hover:bg-space-700 text-slate-300 border border-slate-700/70">
+                    <span>🛰️ ماموریت‌های فضایی و تلسکوپ‌ها</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ۳. شبکه کارت‌های دانشنامه -->
+        <section aria-label="فهرست اجرام و پدیده‌های کیهانی">
+            <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- کارت‌ها به صورت پویا از طریق JS ساخته می‌شوند -->
+            </div>
+
+            <!-- پیام عدم یافتن نتیجه در جستجو -->
+            <div id="emptyState" class="hidden glass-panel rounded-3xl p-10 text-center space-y-3 my-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-800 flex items-center justify-center text-3xl">🔭</div>
+                <h3 class="text-lg font-bold text-white">موردی در این بخش از کیهان یافت نشد!</h3>
+                <p class="text-sm text-slate-400 max-w-md mx-auto">عبارت جستجوی خود را تغییر دهید یا دسته‌بندی را روی «همه سرفصل‌ها» قرار دهید.</p>
+                <button onclick="resetFilters()" class="mt-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">
+                    بازنشانی فیلترها
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- فوتر علمی -->
+    <footer class="relative z-10 border-t border-slate-800/80 bg-space-950/90 mt-12 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-400">
+            <div class="flex items-center gap-2">
+                <span class="text-indigo-400 font-bold">اطلس جامع کیهان</span>
+                <span>•</span>
+                <span>دانشنامه تعاملی نجوم، اخترفیزیک و کیهان‌شناسی</span>
+            </div>
+            <p class="text-center sm:text-left text-slate-500">
+                تمامی داده‌های نجومی بر اساس استانداردهای IAU و ماموریت‌های NASA / ESA گردآوری شده‌اند.
+            </p>
+        </div>
+    </footer>
+
+    <!-- ۴. مدال جزئیات کامل جرم/پدیده (با پشتیبانی از History API) -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md transition-opacity duration-300" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="glass-panel bg-space-900/95 border border-indigo-500/30 w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <!-- هدر مدال -->
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-space-950/60">
+                <div class="flex items-center gap-2.5">
+                    <span id="modalCategoryTag" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-semibold border border-indigo-500/30">
+                        دسته‌بندی
+                    </span>
+                    <span id="modalEnglishName" class="text-xs text-slate-400 font-mono dir-ltr"></span>
+                </div>
+                <button onclick="closeDetailModal()" class="p-2 rounded-xl bg-slate-800/80 hover:bg-rose-500/20 hover:text-rose-400 text-slate-300 transition flex items-center gap-1.5 text-xs font-medium" aria-label="بستن پنجره">
+                    <span>بستن</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- بدنه قابل اسکرول مدال -->
+            <div class="p-5 sm:p-7 overflow-y-auto space-y-6 flex-1">
+                <!-- بخش معرفی و تصویر برداری -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                    <div class="md:col-span-5 flex flex-col items-center justify-center bg-gradient-to-b from-space-950 to-space-800/60 rounded-2xl p-6 border border-slate-800 relative overflow-hidden min-h-[220px]">
+                        <div class="absolute inset-0 opacity-25" style="background-image: radial-gradient(#818cf8 1px, transparent 1px); background-size: 16px 16px;"></div>
+                        <div id="modalArtwork" class="relative z-10 w-44 h-44 flex items-center justify-center animate-float">
+                            <!-- گرافیک SVG اختصاصی -->
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-7 space-y-3">
+                        <h2 id="modalTitle" class="text-2xl sm:text-3xl font-extrabold text-white">عنوان جرم</h2>
+                        <p id="modalSubtitle" class="text-sm sm:text-base font-medium text-indigo-300">زیرعنوان توصیفی</p>
+                        <p id="modalSummary" class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                            توضیحات جامع علمی...
+                        </p>
+                        
+                        <!-- دکمه ارسال به مقایسه‌گر -->
+                        <div class="pt-2">
+                            <button id="modalCompareBtn" class="px-4 py-2 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/40 text-indigo-200 text-xs sm:text-sm font-semibold transition inline-flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                                <span>مقایسه این مورد با جرم دیگر</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- جدول مشخصات فیزیکی و علمی -->
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold text-white mb-3 flex items-center gap-2">
+                        <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        شناسنامه و مشخصات کلیدی
+                    </h3>
+                    <div id="modalSpecsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <!-- مشخصات کلیدی اینجا رندر می‌شوند -->
+                    </div>
+                </div>
+
+                <!-- بخش ساختار و تحلیل عمیق علمی -->
+                <div class="bg-space-950/70 rounded-2xl p-5 border border-slate-800/90 space-y-3">
+                    <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                        <svg class="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        تحلیل ساختاری و اهمیت کیهانی
+                    </h3>
+                    <p id="modalDeepDive" class="text-sm sm:text-base text-slate-300 leading-relaxed">
+                        متن تحلیلی عمیق...
+                    </p>
+                </div>
+
+                <!-- نکات شگفت‌انگیز -->
+                <div class="bg-gradient-to-l from-amber-500/10 via-indigo-500/10 to-transparent rounded-2xl p-5 border border-amber-500/25">
+                    <h3 class="text-base font-bold text-amber-300 mb-2.5 flex items-center gap-2">
+                        <span>💡</span>
+                        شگفتی‌های علمی که شاید ندانید
+                    </h3>
+                    <ul id="modalFactsList" class="space-y-2 text-sm text-slate-200 list-disc list-inside">
+                        <!-- نکات شگفت‌انگیز -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ۵. مدال مقایسه‌گر دو جرم فضایی -->
+    <div id="compareModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+        <div class="glass-panel bg-space-900/95 border border-indigo-500/30 w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800 bg-space-950/60">
+                <h2 id="compareModalTitle" class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                    مقایسه‌گر هوشمند اجرام و پدیده‌های کیهانی
+                </h2>
+                <button onclick="closeCompareModal()" class="p-2 rounded-xl bg-slate-800/80 hover:bg-rose-500/20 hover:text-rose-400 text-slate-300 transition text-xs font-medium flex items-center gap-1">
+                    <span>بستن</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-6">
+                <!-- انتخابگرهای دو جرم -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="compareSelectA" class="block text-xs font-semibold text-indigo-300 mb-1.5">انتخاب جرم یا پدیده اول:</label>
+                        <select id="compareSelectA" onchange="renderComparison()" class="w-full bg-space-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
+                    </div>
+                    <div>
+                        <label for="compareSelectB" class="block text-xs font-semibold text-purple-300 mb-1.5">انتخاب جرم یا پدیده دوم:</label>
+                        <select id="compareSelectB" onchange="renderComparison()" class="w-full bg-space-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500"></select>
+                    </div>
+                </div>
+
+                <!-- نتیجه مقایسه بصری و جدولی -->
+                <div id="comparisonResultContainer" class="space-y-4">
+                    <!-- توسط JS رندر می‌شود -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- اسکریپت کامل داده‌ها، گرافیک‌های SVG و منطق تعاملی -->
+    <script>
+        // ==========================================
+        // ۱. گرافیک‌های برداری اختصاصی (SVG Artworks)
+        // ==========================================
+        const svgArtworks = {
+            sun: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="sunG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff7ed"/><stop offset="40%" stop-color="#fbbf24"/><stop offset="80%" stop-color="#f97316"/><stop offset="100%" stop-color="#ea580c" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="92" fill="url(#sunG)" opacity="0.5"/><circle cx="100" cy="100" r="65" fill="#f59e0b"/><circle cx="100" cy="100" r="58" fill="#fbbf24"/><path d="M100 15 L105 30 L95 30 Z M100 185 L105 170 L95 170 Z M15 100 L30 105 L30 95 Z M185 100 L170 105 L170 95 Z" fill="#fcd34d" opacity="0.8"/></svg>`,
+            mercury: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="mercG" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#cbd5e1"/><stop offset="60%" stop-color="#64748b"/><stop offset="100%" stop-color="#1e293b"/></radialGradient></defs><circle cx="100" cy="100" r="68" fill="url(#mercG)"/><circle cx="78" cy="75" r="10" fill="#475569" opacity="0.6"/><circle cx="120" cy="110" r="14" fill="#334155" opacity="0.5"/><circle cx="95" cy="128" r="7" fill="#475569" opacity="0.6"/></svg>`,
+            venus: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="venG" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fef3c7"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#78350f"/></radialGradient></defs><circle cx="100" cy="100" r="70" fill="url(#venG)"/><path d="M40 85 Q100 70 160 85" stroke="#fde68a" stroke-width="6" fill="none" opacity="0.4"/><path d="M35 115 Q100 130 165 115" stroke="#d97706" stroke-width="8" fill="none" opacity="0.4"/></svg>`,
+            earth: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="earthG" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#60a5fa"/><stop offset="60%" stop-color="#2563eb"/><stop offset="100%" stop-color="#1e3a8a"/></radialGradient></defs><circle cx="100" cy="100" r="72" fill="#38bdf8" opacity="0.2"/><circle cx="100" cy="100" r="68" fill="url(#earthG)"/><path d="M68 62 Q85 52 98 68 T115 92 Q98 110 82 95 Z" fill="#10b981" opacity="0.85"/><path d="M118 105 Q138 98 144 120 Q132 142 112 132 Z" fill="#059669" opacity="0.85"/><path d="M55 115 Q70 112 75 128 Q60 135 55 115 Z" fill="#34d399" opacity="0.8"/><path d="M50 85 Q100 78 148 88" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.5"/></svg>`,
+            moon: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="moonG" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#f8fafc"/><stop offset="65%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#334155"/></radialGradient></defs><circle cx="100" cy="100" r="64" fill="url(#moonG)"/><circle cx="75" cy="80" r="12" fill="#64748b" opacity="0.45"/><circle cx="115" cy="70" r="8" fill="#64748b" opacity="0.4"/><circle cx="110" cy="120" r="15" fill="#475569" opacity="0.4"/></svg>`,
+            mars: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="marsG" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fca5a5"/><stop offset="55%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/></radialGradient></defs><circle cx="100" cy="100" r="68" fill="url(#marsG)"/><path d="M78 36 Q100 44 122 36 A68 68 0 0 0 78 36 Z" fill="#f8fafc" opacity="0.85"/><ellipse cx="85" cy="95" rx="18" ry="10" fill="#991b1b" opacity="0.5"/></svg>`,
+            jupiter: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="jupG" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fed7aa"/><stop offset="65%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/></radialGradient></defs><circle cx="100" cy="100" r="74" fill="url(#jupG)"/><rect x="28" y="65" width="144" height="10" rx="5" fill="#92400e" opacity="0.6"/><rect x="26" y="88" width="148" height="12" rx="6" fill="#fef3c7" opacity="0.5"/><rect x="28" y="112" width="144" height="11" rx="5" fill="#b45309" opacity="0.7"/><ellipse cx="125" cy="118" rx="16" ry="10" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5"/></svg>`,
+            europa: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="eurG" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#f0f9ff"/><stop offset="65%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#0369a1"/></radialGradient></defs><circle cx="100" cy="100" r="64" fill="url(#eurG)"/><path d="M45 75 L150 115 M55 125 L145 70 M70 48 L120 152" stroke="#b45309" stroke-width="2" opacity="0.55"/></svg>`,
+            saturn: `<svg viewBox="0 0 220 200" class="w-full h-full"><defs><radialGradient id="satG" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#fef08a"/><stop offset="65%" stop-color="#eab308"/><stop offset="100%" stop-color="#854d0e"/></radialGradient></defs><ellipse cx="110" cy="100" rx="98" ry="28" transform="rotate(-18 110 100)" fill="none" stroke="#fde047" stroke-width="10" opacity="0.45"/><ellipse cx="110" cy="100" rx="82" ry="22" transform="rotate(-18 110 100)" fill="none" stroke="#ca8a04" stroke-width="6" opacity="0.7"/><circle cx="110" cy="100" r="52" fill="url(#satG)"/><path d="M22 128 A98 28 -18 0 0 198 72" fill="none" stroke="#fef08a" stroke-width="9" opacity="0.75"/></svg>`,
+            titan: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="titG" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fde68a"/><stop offset="60%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/></radialGradient></defs><circle cx="100" cy="100" r="72" fill="#f59e0b" opacity="0.25"/><circle cx="100" cy="100" r="64" fill="url(#titG)"/></svg>`,
+            uranus: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="uraG" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#cffafe"/><stop offset="65%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#0e7490"/></radialGradient></defs><ellipse cx="100" cy="100" rx="22" ry="88" transform="rotate(15 100 100)" fill="none" stroke="#a5f3fc" stroke-width="3" opacity="0.5"/><circle cx="100" cy="100" r="62" fill="url(#uraG)"/></svg>`,
+            neptune: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="nepG" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#93c5fd"/><stop offset="60%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#1e1b4b"/></radialGradient></defs><circle cx="100" cy="100" r="64" fill="url(#nepG)"/><ellipse cx="82" cy="108" rx="14" ry="8" fill="#172554" opacity="0.75"/><path d="M50 82 Q100 75 150 84" stroke="#bfdbfe" stroke-width="3" fill="none" opacity="0.5"/></svg>`,
+            pluto: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="pluG" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#f5d0fe"/><stop offset="55%" stop-color="#a8a29e"/><stop offset="100%" stop-color="#44403c"/></radialGradient></defs><circle cx="100" cy="100" r="60" fill="url(#pluG)"/><path d="M85 95 C75 80, 100 75, 100 90 C100 75, 125 80, 115 95 C108 108, 100 118, 100 118 C100 118, 92 108, 85 95 Z" fill="#fef3c7" opacity="0.85"/></svg>`,
+            stellar_evolution: `<svg viewBox="0 0 200 200" class="w-full h-full"><circle cx="45" cy="100" r="16" fill="#60a5fa"/><circle cx="100" cy="100" r="30" fill="#f59e0b"/><circle cx="160" cy="100" r="10" fill="#f8fafc"/><path d="M65 100 L68 100 M133 100 L147 100" stroke="#94a3b8" stroke-width="2" stroke-dasharray="3 3"/></svg>`,
+            white_dwarf: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="wdG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff"/><stop offset="45%" stop-color="#bae6fd"/><stop offset="100%" stop-color="#0284c7" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="75" fill="url(#wdG)"/><circle cx="100" cy="100" r="24" fill="#ffffff"/></svg>`,
+            red_giant: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="rgG" cx="45%" cy="45%" r="55%"><stop offset="0%" stop-color="#fde047"/><stop offset="50%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/></radialGradient></defs><circle cx="100" cy="100" r="82" fill="#ef4444" opacity="0.25"/><circle cx="100" cy="100" r="74" fill="url(#rgG)"/></svg>`,
+            nebula: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="neb1" cx="40%" cy="40%" r="60%"><stop offset="0%" stop-color="#ec4899" stop-opacity="0.85"/><stop offset="60%" stop-color="#8b5cf6" stop-opacity="0.5"/><stop offset="100%" stop-color="#0f172a" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="88" fill="url(#neb1)"/><path d="M55 140 Q75 75 95 95 T135 55 Q150 110 120 145 Z" fill="#38bdf8" opacity="0.45"/><circle cx="95" cy="95" r="3" fill="#fff"/><circle cx="115" cy="80" r="2.5" fill="#fff"/><circle cx="80" cy="115" r="2" fill="#fef08a"/></svg>`,
+            pillars: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><linearGradient id="pilG" x1="0" y1="1" x2="0" y2="0"><stop offset="0%" stop-color="#78350f"/><stop offset="60%" stop-color="#d97706"/><stop offset="100%" stop-color="#fef3c7"/></linearGradient></defs><rect x="20" y="20" width="160" height="160" rx="24" fill="#1e1b4b" opacity="0.6"/><path d="M45 175 L55 55 Q62 45 70 58 L80 175 Z" fill="url(#pilG)"/><path d="M90 175 L98 78 Q105 68 112 80 L120 175 Z" fill="url(#pilG)" opacity="0.9"/><path d="M130 175 L136 105 Q142 96 148 106 L155 175 Z" fill="url(#pilG)" opacity="0.8"/></svg>`,
+            galaxy_spiral: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="galCore" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="40%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#6366f1" stop-opacity="0"/></radialGradient></defs><g transform="rotate(-25 100 100)"><ellipse cx="100" cy="100" rx="88" ry="38" fill="none" stroke="#818cf8" stroke-width="8" stroke-dasharray="90 35" opacity="0.7"/><ellipse cx="100" cy="100" rx="64" ry="26" fill="none" stroke="#38bdf8" stroke-width="6" stroke-dasharray="65 25" opacity="0.8"/><circle cx="100" cy="100" r="26" fill="url(#galCore)"/></g></svg>`,
+            galaxy_cluster: `<svg viewBox="0 0 200 200" class="w-full h-full"><circle cx="100" cy="100" r="85" fill="#4f46e5" opacity="0.15"/><ellipse cx="65" cy="70" rx="18" ry="8" transform="rotate(-20 65 70)" fill="#fde047"/><ellipse cx="135" cy="80" rx="20" ry="9" transform="rotate(30 135 80)" fill="#93c5fd"/><ellipse cx="100" cy="130" rx="22" ry="10" transform="rotate(-10 100 130)" fill="#f472b6"/><circle cx="95" cy="85" r="4" fill="#fff"/><circle cx="120" cy="115" r="3" fill="#fff"/></svg>`,
+            blackhole: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="bhGlow" cx="50%" cy="50%" r="50%"><stop offset="30%" stop-color="#f97316"/><stop offset="65%" stop-color="#dc2626" stop-opacity="0.5"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="88" fill="url(#bhGlow)"/><ellipse cx="100" cy="100" rx="90" ry="22" transform="rotate(-15 100 100)" fill="none" stroke="#fbbf24" stroke-width="7"/><circle cx="100" cy="100" r="38" fill="#000000" stroke="#fdba74" stroke-width="3"/><path d="M18 122 A90 22 -15 0 0 182 78" fill="none" stroke="#fef08a" stroke-width="5"/></svg>`,
+            neutron_star: `<svg viewBox="0 0 200 200" class="w-full h-full"><line x1="30" y1="30" x2="170" y2="170" stroke="#38bdf8" stroke-width="6" opacity="0.75"/><line x1="20" y1="20" x2="180" y2="180" stroke="#e0f2fe" stroke-width="2"/><ellipse cx="100" cy="100" rx="68" ry="32" transform="rotate(45 100 100)" fill="none" stroke="#818cf8" stroke-width="2" stroke-dasharray="4 4"/><circle cx="100" cy="100" r="24" fill="#38bdf8" stroke="#ffffff" stroke-width="3"/></svg>`,
+            grav_waves: `<svg viewBox="0 0 200 200" class="w-full h-full"><circle cx="100" cy="100" r="82" fill="none" stroke="#6366f1" stroke-width="2" opacity="0.35"/><circle cx="100" cy="100" r="62" fill="none" stroke="#818cf8" stroke-width="2.5" opacity="0.55"/><circle cx="100" cy="100" r="42" fill="none" stroke="#a5b4fc" stroke-width="3" opacity="0.8"/><circle cx="88" cy="100" r="10" fill="#0f172a" stroke="#f472b6" stroke-width="2"/><circle cx="112" cy="100" r="10" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/></svg>`,
+            big_bang: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="bbG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffffff"/><stop offset="30%" stop-color="#fde047"/><stop offset="65%" stop-color="#ec4899" stop-opacity="0.6"/><stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="92" fill="url(#bbG)"/><path d="M100 100 L30 40 M100 100 L170 40 M100 100 L30 160 M100 100 L170 160 M100 100 L100 15 M100 100 L100 185" stroke="#fef9c3" stroke-width="2" opacity="0.7"/></svg>`,
+            cmb: `<svg viewBox="0 0 200 200" class="w-full h-full"><ellipse cx="100" cy="100" rx="88" ry="48" fill="#1d4ed8"/><path d="M40 90 Q70 70 100 95 T160 85 Q140 120 90 115 T40 90 Z" fill="#10b981" opacity="0.8"/><path d="M65 85 Q95 75 115 95 Q85 108 65 85 Z" fill="#f59e0b" opacity="0.85"/><circle cx="125" cy="105" r="12" fill="#ef4444" opacity="0.8"/></svg>`,
+            dark_matter: `<svg viewBox="0 0 200 200" class="w-full h-full"><path d="M30 40 Q100 90 170 35 M25 100 Q100 110 175 95 M35 160 Q100 115 165 165 M60 25 Q95 100 55 175 M140 25 Q105 100 145 175" stroke="#8b5cf6" stroke-width="3" fill="none" opacity="0.75"/><circle cx="100" cy="100" r="14" fill="#c084fc" opacity="0.9"/><circle cx="62" cy="70" r="6" fill="#38bdf8"/><circle cx="138" cy="130" r="6" fill="#38bdf8"/></svg>`,
+            telescope: `<svg viewBox="0 0 200 200" class="w-full h-full"><polygon points="100,28 158,62 158,128 100,162 42,128 42,62" fill="#fbbf24" stroke="#fef08a" stroke-width="3"/><polygon points="100,52 136,73 136,117 100,138 64,117 64,73" fill="none" stroke="#b45309" stroke-width="2"/><line x1="100" y1="95" x2="100" y2="28" stroke="#1e293b" stroke-width="3"/><line x1="100" y1="95" x2="42" y2="128" stroke="#1e293b" stroke-width="3"/><line x1="100" y1="95" x2="158" y2="128" stroke="#1e293b" stroke-width="3"/><circle cx="100" cy="95" r="10" fill="#1e293b"/></svg>`,
+            spacecraft: `<svg viewBox="0 0 200 200" class="w-full h-full"><ellipse cx="100" cy="95" rx="45" ry="20" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/><line x1="100" y1="95" x2="100" y2="45" stroke="#cbd5e1" stroke-width="3"/><line x1="100" y1="115" x2="155" y2="155" stroke="#94a3b8" stroke-width="3"/><line x1="100" y1="115" x2="45" y2="150" stroke="#94a3b8" stroke-width="3"/><rect x="85" y="108" width="30" height="22" rx="4" fill="#475569"/></svg>`,
+            observable_universe: `<svg viewBox="0 0 200 200" class="w-full h-full"><defs><radialGradient id="uniG" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="70%" stop-color="#312e81"/><stop offset="92%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444"/></radialGradient></defs><circle cx="100" cy="100" r="88" fill="url(#uniG)" stroke="#fbbf24" stroke-width="2"/><path d="M50 70 Q100 100 150 65 M45 125 Q100 95 155 130 M85 40 Q100 100 80 160 M120 40 Q100 100 125 160" stroke="#a5b4fc" stroke-width="1.5" fill="none" opacity="0.65"/></svg>`
+        };
+
+        // ==========================================
+        // ۲. داده‌های نوار مقیاس لگاریتمی کیهانی (10^7 تا 10^27 متر)
+        // ==========================================
+        const cosmicScaleSteps = [
+            {
+                exponent: "10⁷ m",
+                title: "سیاره زمین (Earth)",
+                category: "سیاره سنگی",
+                diameter: "۱۲,۷۴۲ کیلومتر",
+                ratio: "۱ برابر زمین",
+                comparison: "نقطه شروع مقیاس کیهانی",
+                lightTime: "زمان عبور نور: ۰.۰۴۲ ثانیه",
+                description: "خانه ما در کیهان؛ بزرگ‌ترین سیاره سنگی منظومه شمسی با اقیانوس‌های آب مایع، میدان مغناطیسی محافظ و جو غنی از نیتروژن و اکسیژن.",
+                art: svgArtworks.earth,
+                linkedEntityId: "earth"
+            },
+            {
+                exponent: "10⁸ m",
+                title: "سیاره مشتری (Jupiter)",
+                category: "غول گازی",
+                diameter: "۱۳۹,۸۲۰ کیلومتر",
+                ratio: "۱۱ برابر قطر زمین",
+                comparison: "۱۱ برابر بزرگ‌تر از زمین",
+                lightTime: "زمان عبور نور: ۰.۴۶ ثانیه",
+                description: "پادشاه سیاره‌های منظومه شمسی؛ جرمی بیش از ۲.۵ برابر مجموع تمام سیاره‌های دیگر دارد و طوفان لکه سرخ بزرگ آن از زمین بزرگ‌تر است.",
+                art: svgArtworks.jupiter,
+                linkedEntityId: "jupiter"
+            },
+            {
+                exponent: "10⁹ m",
+                title: "ستاره خورشید (The Sun)",
+                category: "ستاره کوتوله زرد",
+                diameter: "۱,۳۹۲,۷۰۰ کیلومتر",
+                ratio: "۱۰۹ برابر قطر زمین",
+                comparison: "۱۰ برابر بزرگ‌تر از مشتری",
+                lightTime: "زمان عبور نور: ۴.۶۴ ثانیه",
+                description: "قلب تپنده منظومه شمسی که ۹۹.۸۶ درصد کل جرم منظومه را تشکیل می‌دهد. در هسته آن هر ثانیه ۶۰۰ میلیون تن هیدروژن به هلیوم همجوشی می‌شود.",
+                art: svgArtworks.sun,
+                linkedEntityId: "sun"
+            },
+            {
+                exponent: "10¹¹ m",
+                title: "واحد نجومی (فاصله زمین تا خورشید)",
+                category: "مقیاس مداری",
+                diameter: "۱۴۹.۶ میلیون کیلومتر (1 AU)",
+                ratio: "۱۱,۷۴۰ برابر قطر زمین",
+                comparison: "۱۰۷ برابر قطر خورشید",
+                lightTime: "زمان عبور نور: ۸ دقیقه و ۲۰ ثانیه",
+                description: "میانگین فاصله زمین تا خورشید که به عنوان خط‌کش استاندارد برای اندازه‌گیری فواصل درون منظومه‌های سیاره‌ای استفاده می‌شود.",
+                art: svgArtworks.mercury,
+                linkedEntityId: "sun"
+            },
+            {
+                exponent: "10¹³ m",
+                title: "منظومه شمسی (تا کمربند کویپر)",
+                category: "منظومه سیاره‌ای",
+                diameter: "حدود ۱۵ میلیارد کیلومتر (100 AU)",
+                ratio: "۱.۱۷ میلیون برابر زمین",
+                comparison: "۱۰۰ برابر فاصله زمین تا خورشید",
+                lightTime: "زمان عبور نور: ۱۳.۸ ساعت",
+                description: "قلمرو گرانشی خورشید شامل ۸ سیاره، سیاره‌های کوتوله مانند پلوتو، کمربند سیارک‌ها و اجرام یخی کمربند کویپر.",
+                art: svgArtworks.pluto,
+                linkedEntityId: "pluto"
+            },
+            {
+                exponent: "10¹⁶ m",
+                title: "ابر اورت (مرز گرانشی منظومه شمسی)",
+                category: "پوسته دنباله‌دارها",
+                diameter: "حدود ۱.۵ تا ۲ سال نوری",
+                ratio: "۱.۵ میلیارد برابر زمین",
+                comparison: "۱,۰۰۰ برابر کمربند کویپر",
+                lightTime: "زمان عبور نور: حدود ۲ سال",
+                description: "پوسته‌ای کروی و عظیم از تریلیون‌ها جرم یخی که منظومه شمسی را در بر گرفته و منشأ دنباله‌دارهای بلندمدت است.",
+                art: svgArtworks.nebula,
+                linkedEntityId: "voyager"
+            },
+            {
+                exponent: "10¹⁷ m",
+                title: "سحابی جبار و ستون‌های آفرینش",
+                category: "زایشگاه ستاره‌ای",
+                diameter: "۲۴ سال نوری (۲.۲ × ۱۰¹⁷ متر)",
+                ratio: "۱.۸ × ۱۰¹⁰ برابر زمین",
+                comparison: "۱۲ برابر بزرگ‌تر از ابر اورت",
+                lightTime: "زمان عبور نور: ۲۴ سال",
+                description: "ابرهای غول‌پیکر گاز هیدروژن و غبار کیهانی که در اثر رمبش گرانشی، هزاران ستاره و منظومه سیاره‌ای جدید را متولد می‌کنند.",
+                art: svgArtworks.pillars,
+                linkedEntityId: "pillars_of_creation"
+            },
+            {
+                exponent: "10²¹ m",
+                title: "کهکشان راه شیری (Milky Way)",
+                category: "کهکشان مارپیچی میله‌ای",
+                diameter: "۱۰۵,۷۰۰ سال نوری (۱۰²¹ متر)",
+                ratio: "۷.۸ × ۱۰¹³ برابر زمین",
+                comparison: "۴,۴۰۰ برابر سحابی جبار",
+                lightTime: "زمان عبور نور: ۱۰۵,۷۰۰ سال",
+                description: "جزیره کیهانی ما شامل ۲۰۰ تا ۴۰۰ میلیارد ستاره، سحابی‌های بی‌شمار و سیاهچاله ابرپرجرم کمان A* در مرکز آن.",
+                art: svgArtworks.galaxy_spiral,
+                linkedEntityId: "milky_way"
+            },
+            {
+                exponent: "10²³ m",
+                title: "گروه محلی کهکشان‌ها (Local Group)",
+                category: "گروه کهکشانی",
+                diameter: "۱۰ میلیون سال نوری (۱۰²³ متر)",
+                ratio: "۷.۴ × ۱۰¹⁵ برابر زمین",
+                comparison: "۹۵ برابر قطر راه شیری",
+                lightTime: "زمان عبور نور: ۱۰ میلیون سال",
+                description: "مجموعه‌ای از بیش از ۸۰ کهکشان که توسط گرانش به هم پیوند خورده‌اند و دو عضو غول‌پیکر آن راه شیری و کهکشان آندرومدا هستند.",
+                art: svgArtworks.galaxy_cluster,
+                linkedEntityId: "andromeda"
+            },
+            {
+                exponent: "10²⁴ m",
+                title: "ابرخوشه لانیاکیا (Laniakea)",
+                category: "ابرخوشه کهکشانی",
+                diameter: "۵۲۰ میلیون سال نوری (۵ × ۱۰²⁴ متر)",
+                ratio: "۳.۸ × ۱۰¹⁷ برابر زمین",
+                comparison: "۵۲ برابر گروه محلی",
+                lightTime: "زمان عبور نور: ۵۲۰ میلیون سال",
+                description: "خانه کیهانی بزرگ‌تر ما شامل بیش از ۱۰۰,۰۰۰ کهکشان که همگی به سوی منطقه گرانشی «جاذب بزرگ» در حرکتند.",
+                art: svgArtworks.dark_matter,
+                linkedEntityId: "galaxy_clusters"
+            },
+            {
+                exponent: "10²⁶ m",
+                title: "شبکه کیهانی (Cosmic Web)",
+                category: "ساختار بزرگ‌مقیاس",
+                diameter: "چندین میلیارد سال نوری",
+                ratio: "۷ × ۱۰¹⁸ برابر زمین",
+                comparison: "۲۰ برابر ابرخوشه لانیاکیا",
+                lightTime: "زمان عبور نور: میلیاردها سال",
+                description: "رشته‌های عظیم ماده تاریک و کهکشان‌ها که همانند تار عنکبوت کیهانی، حفره‌های عظیم خالی (Voids) را احاطه کرده‌اند.",
+                art: svgArtworks.dark_matter,
+                linkedEntityId: "dark_matter"
+            },
+            {
+                exponent: "10²⁷ m",
+                title: "جهان قابل مشاهده (Observable Universe)",
+                category: "مرز افق کیهانی",
+                diameter: "۹۳ میلیارد سال نوری (۸.۸ × ۱۰²⁶ متر)",
+                ratio: "۶.۹ × ۱۰¹⁹ برابر زمین",
+                comparison: "نهایت افق دید بشر در کیهان",
+                lightTime: "زمان عبور نور: ۹۳ میلیارد سال (با احتساب انبساط)",
+                description: "کره‌ای به مرکزیت ناظر که نور اجرام درون آن از زمان بیگ‌بنگ (۱۳.۸ میلیارد سال پیش) فرصت رسیدن به ما را داشته و حاوی حدود ۲ تریلیون کهکشان است.",
+                art: svgArtworks.observable_universe,
+                linkedEntityId: "big_bang"
+            }
+        ];
+
+        // ==========================================
+        // ۳. پایگاه داده جامع دانشنامه کیهان‌شناسی (تمام سرفصل‌های درخواستی)
+        // ==========================================
+        const encyclopediaData = [
+            // --- دسته ۱: سیاره‌ها، قمرها و خورشید ---
+            {
+                id: "sun",
+                category: "solar",
+                categoryName: "سیاره‌ها، قمرها و خورشید",
+                title: "خورشید (Sun)",
+                englishName: "Sol / G2V Main-Sequence Star",
+                subtitle: "ستاره مادر و منبع اصلی حیات و انرژی در منظومه شمسی",
+                summary: "خورشید یک ستاره کوتوله زرد در میانه عمر خود است که با گرانش عظیمش تمام سیاره‌ها، قمرها و دنباله‌دارها را در مدار خود نگه می‌دارد.",
+                deepDive: "در هسته خورشید، دمای ۱۵ میلیون درجه کلوین و فشار فوق‌العاده زیاد باعث همجوشی هسته‌ای هیدروژن به هلیوم می‌شود. این فرآیند طبق فرمول E=mc² در هر ثانیه حدود ۴ میلیون تن جرم را مستقیماً به انرژی تابشی تبدیل می‌کند. نور تولید شده در هسته ده‌ها هزار سال طول می‌کشد تا به سطح خورشید برسد، اما پس از آن تنها در ۸ دقیقه و ۲۰ ثانیه به زمین می‌رسد.",
+                specs: [
+                    { label: "قطر", value: "۱,۳۹۲,۷۰۰ کیلومتر" },
+                    { label: "جرم", value: "۱.۹۸۹ × ۱۰³⁰ کیلوگرم (۳۳۳,۰۰۰ زمین)" },
+                    { label: "دمای سطح / هسته", value: "۵,۵۰۰°C / ۱۵,۰۰۰,۰۰۰°C" },
+                    { label: "سن", value: "۴.۶ میلیارد سال" },
+                    { label: "ترکیب شیمیایی", value: "۷۳٪ هیدروژن، ۲۵٪ هلیوم" },
+                    { label: "فاصله تا مرکز کهکشان", value: "۲۶,۰۰۰ سال نوری" }
+                ],
+                facts: [
+                    "۹۹.۸۶ درصد کل جرم منظومه شمسی در خورشید متمرکز شده است.",
+                    "خورشید حدود ۵ میلیارد سال دیگر سوخت هیدروژنی خود را به پایان رسانده و به یک غول سرخ تبدیل می‌شود که عطارد و زهره را می‌بلعد."
+                ],
+                art: svgArtworks.sun,
+                diameterMeters: 1.39e9
+            },
+            {
+                id: "mercury",
+                category: "solar",
+                categoryName: "سیاره‌ها، قمرها و خورشید",
+                title: "عطارد (Mercury)",
+                englishName: "Mercury",
+                subtitle: "کوچک‌ترین و نزدیک‌ترین سیاره به خورشید",
+                summary: "عطارد سیاره‌ای سنگی با سطحی پر از دهانه‌های برخوردی است که به دلیل نداشتن جو ضخیم، شدیدترین نوسانات دمایی منظومه شمسی را تجربه می‌کند.",
+                deepDive: "عطارد دارای هسته‌ای آهنی و بسیار بزرگ است که حدود ۸۵ درصد شعاع سیاره را تشکیل می‌دهد. به دلیل نزدیکی شدید به خورشید، یک سال عطارد تنها ۸۸ روز زمینی طول می‌کشد، اما چرخش وضعی کند آن باعث می‌شود یک روز خورشیدی در عطارد معادل ۱۷۶ روز زمینی باشد.",
+                specs: [
+                    { label: "قطر", value: "۴,۸۷۹ کیلومتر" },
+                    { label: "جرم", value: "۳.۳ × ۱۰²³ کیلوگرم (۰.۰۵۵ زمین)" },
+                    { label: "دمای سطح", value: "-۱۸۰°C تا +۴۳۰°C" },
+                    { label: "فاصله از خورشید", value: "۵۷.۹ میلیون کیلومتر (0.39 AU)" },
+                    { label: "ترکیب", value: "هسته آهنی غول‌پیکر، پوسته سیلیکاتی" },
+                    { label: "تعداد قمر", value: "۰" }
+                ],
+                facts: [
+                    "با وجود نزدیکی به خورشید، در دهانه‌های همیشه تاریک قطب‌های عطارد یخ آب وجود دارد.",
+                    "عطارد داغ‌ترین سیاره منظومه شمسی نیست؛ زهره به دلیل اثر گلخانه‌ای داغ‌تر است."
+                ],
+                art: svgArtworks.mercury,
+                diameterMeters: 4.879e6
+            },
+            {
+                id: "venus",
+                category: "solar",
+                categoryName: "سیاره‌ها، قمرها و خورشید",
+                title: "زهره / ناهید (Venus)",
+                englishName: "Venus",
+                subtitle: "داغ‌ترین سیاره منظومه شمسی با اثر گلخانه‌ای افسارگسیخته",
+                summary: "زهره از نظر اندازه و جرم بسیار شبیه زمین است، اما جوی فوق‌العاده متراکم از دی‌اکسید کربن و ابرهای اسید سولفوریک آن را به جهنمی سوزان تبدیل کرده است.",
+                deepDive: "فشار اتمسفر در سطح زهره ۹۲ برابر فشار هوای زمین است (معادل عمق ۹۰۰ متری اقیانوس‌های زمین). اثر گلخانه‌ای شدید در جو زهره گرما را به دام می‌اندازد و دمای سطح را در شب و روز در حدود ۴۶۵ درجه سانتی‌گراد ثابت نگه می‌دارد.",
+                specs: [
+                    { label: "قطر", value: "۱۲,۱۰۴ کیلومتر" },
+                    { label: "جرم", value: "۴.۸۷ × ۱۰²⁴ کیلوگرم (۰.۸۱۵ زمین)" },
+                    { label: "دمای میانگین", value: "+۴۶۵ درجه سانتی‌گراد" },
+                    { label: "فاصله از خورشید", value: "۱۰۸.۲ میلیون کیلومتر (0.72 AU)" },
+                    { label: "ترکیب جو", value: "۹۶.۵٪ دی‌اکسید کربن، ۳.۵٪ نیتروژن" },
+                    { label: "تعداد قمر", value: "۰" }
+                ],
+                facts: [
+                    "زهره برخلاف اکثر سیاره‌ها (از شرق به غرب) می‌چرخد و خورشید در آن از غرب طلوع می‌کند.",
+                    "یک روز در زهره (۲۴۳ روز زمینی) از یک سال آن (۲۲۵ روز زمینی) طولانی‌تر است!"
+                ],
+                art: svgArtworks.venus,
+                diameterMeters: 1.21e7
+            },
+            {
+                id: "earth",
+                category: "solar",
+                categoryName: "سیاره‌ها، قمرها و خورشید",
+                title: "زمین (Earth)",
+                englishName: "Earth / Terra",
+                subtitle: "تنها پناهگاه شناخته شده حیات در پهنه کیهان",
+                summary: "سومین سیاره از خورشید که در کمربند حیات قرار دارد و حدود ۷۱ درصد سطح آن را اقیانوس‌های آب مایع پوشانده است.",
+                deepDive: "زمین تنها سیاره سنگی است که دارای تکتونیک صفحه‌ای فعال است؛ فرآیندی که کربن را بازیافت کرده و دمای سیاره را در طول میلیاردها سال تنظیم می‌کند. همچنین هسته بیرونی مذاب آهن و نیکل زمین، میدان مغناطیسی قدرتمندی (مگنتوسفر) ایجاد می‌کند که جو و حیات را از بادهای مرگبار خورشیدی محافظت می‌نماید.",
+                specs: [
+                    { label: "قطر", value: "۱۲,۷۴۲ کیلومتر" },
+                    { label: "جرم", value: "۵.۹۷ × ۱۰²⁴ کیلوگرم" },
+                    { label: "دمای میانگین", value: "+۱۵ درجه سانتی‌گراد" },
+                    { label: "فاصله از خورشید", value: "۱۴۹.۶ میلیون کیلومتر (1 AU)" },
+                    { label: "ترکیب جو", value: "۷۸٪ نیتروژن، ۲۱٪ اکسیژن، ۱٪ آرگون" },
+                    { label: "سن", value: "۴.۵۴ میلیارد سال" }
+                ],
+                facts: [
+                    "زمین چگال‌ترین سیاره در کل منظومه شمسی است (۵.۵۱ گرم بر سانتی‌متر مکعب).",
+                    "انحراف محوری ۲۳.۴ درجه‌ای زمین عامل اصلی پیدایش فصول چهارگانه است."
+                ],
+                art: svgArtworks.earth,
+                diameterMeters: 1.274e7
+            },
+            {
+                id: "moon",
+                category: "solar",
+                categoryName: "سیاره‌ها، قمرها و خورشید",
+                title: "ماه (The Moon)",
+                englishName: "Luna",
+                subtitle: "همسفر وفادار زمین و تثبیت‌کننده اقلیم سیاره ما",
+                summary: "پنجمین قمر بزرگ منظومه شمسی که در اثر برخورد عظیم یک جرم هم‌اندازه مریخ (تیا) با زمین اولیه در ۴.۵ میلیارد سال پیش شکل گرفت.",
+                deepDive: "ماه با زمین در حالت «قفل کشندی» قرار دارد، به همین دلیل همواره یک روی آن به سمت زمین است. نیروی گرانش ماه علاوه بر ایجاد جزر و مد در اقیانوس‌ها، مانع از نوسان شدید محور چرخش زمین می‌شود و به این ترتیب ثبات آب‌وهوایی لازم برای تکامل حیات را فراهم کرده است.",
+                specs: [
+                    { label: "قطر", value: "۳,۴۷۴ کیلومتر (حدود ۱/۴ زمین)" },
+                    { label: "جرم", value: "۷.۳۴ × ۱۰²² کیلوگرم (۱/۸۱ زمین)" },
+                    { label: "دمای سطح", value: "-۱۷۳°C تا +۱۲۷°C" },
+                    { label: "فاصله از زمین", value: "۳۸۴,۴۰۰ کیلومتر" },
+                    { label: "ترکیب سطح", value: "سنگ‌های بازالتی و آنورتوزیت" },
+                    { label: "گرانش سطحی", value: "۱/۶ گرانش زمین" }
+                ],
+                facts: [
+                    "ماه هر سال حدود ۳.۸ سانتی‌متر از زمین دورتر می‌شود.",
+                    "ماه تنها جرم فرازمینی است که انسان تاکنون بر سطح آن قدم گذاشته است."
+                ],
+                art: svgArtworks.moon,
+                diameterMeters: 3.474e6
+            },
+            {
+                id: "mars",
+                category: "solar",
+                categoryName: "سیاره‌ها، قمرها و خورشید",
+                title: "مریخ (Mars)",
+                englishName: "Mars / The Red Planet",
+                subtitle: "سیاره سرخ؛ میزبان بزرگ‌ترین آتشفشان‌ها و دره‌های منظومه شمسی",
+                summary: "چهارمین سیاره از خورشید که به دلیل وجود اکسید آهن (زنگ آهن) فراوان در خاکش به رنگ سرخ دیده می‌شود و در گذشته دارای رودخانه‌ها و دریاچه‌های آب بوده است.",
+                deepDive: "مریخ دارای جوی رقیق از دی‌اکسید کربن و کلاهک‌های یخی قطبی از آب و یخ خشک است. کوه المپوس (Olympus Mons) در مریخ با ارتفاع ۲۲ کیلومتر، بلندترین آتشفشان شناخته شده در منظومه شمسی است. مریخ دو قمر کوچک و نامنظم به نام‌های فوبوس و دیموس دارد.",
+                specs: [
+                    { label: "قطر", value: "۶,۷۷۹ کیلومتر (نصف زمین)" },
+                    { label: "جرم", value: "۶.۳۹ × ۱۰²³ کیلوگرم (۰.۱۱ زمین)" },
+                    { label: "دمای میانگین", value: "-۶۳ درجه سانتی‌گراد" },
+                    { label: "فاصله از خورشید", value: "۲۲۷.۹ میلیون کیلومتر (1.52 AU)" },
+                    { label: "ترکیب جو", value: "۹۵٪ دی‌اکسید کربن، ۲.۶٪ نیتروژن" },
+                    { label: "قمرها", value: "۲ (فوبوس و دیموس)" }
+                ],
+                facts: [
+                    "طول یک شبانه‌روز در مریخ (۲۴ ساعت و ۳۹ دقیقه) بسیار به زمین شبیه است.",
+                    "دره مارینریس در مریخ بیش از ۴,۰۰۰ کیلومتر طول و ۷ کیلومتر عمق دارد."
+                ],
+                art: svgArtworks.mars,
+                diameterMeters: 6.779e6
+            },
+            {
+                id: "jupiter",
+                category: "solar",
+                categoryName: "سیاره‌ها، قمرها و خورشید",
+                title: "مشتری (Jupiter)",
+                englishName: "Jupiter",
+                subtitle: "بزرگ‌ترین سیاره منظومه شمسی و سپر گرانشی زمین",
+                summary: "غول گازی عظیمی که عمدتاً از هیدروژن و هلیوم ساخته شده و با میدان مغناطیسی غول‌پیکر و ۹۵ قمر شناخته شده، همانند یک منظومه شمسی مینیاتوری عمل می‌کند.",
+                deepDive: "لکه سرخ بزرگ مشتری یک طوفان واچرخندی عظیم است که دست‌کم ۳۵۰ سال است می‌وزد و به راحتی می‌تواند کل کره زمین را در خود جای دهد. در اعماق جو مشتری، فشار به قدری زیاد است که گاز هیدروژن به «هیدروژن فلزی مایع» تبدیل شده و قوی‌ترین میدان مغناطیسی سیاره‌ای را تولید می‌کند.",
+                specs: [
+                    { label: "قطر", value: "۱۳۹,۸۲۰ کیلومتر (۱۱ برابر زمین)" },
+                    { label: "جرم", value: "۱.۸۹۸ × ۱۰²⁷ کیلوگرم (۳۱۸ زمین)" },
+                    { label: "دمای ابرها", value: "-۱۱۰ درجه سانتی‌گراد" },
+                    { label: "فاصله از خورشید", value: "۷۷۸.۵ میلیون کیلومتر (5.2 AU)" },
+                    { label: "ترکیب", value: "۹۰٪ هیدروژن، ۱۰٪ هلیوم" },
+                    { label: "تعداد قمرها", value: "۹۵ قمر (از جمله گانیمد و اروپا)" }
+                ],
+                facts: [
+                    "مشتری سریع‌ترین چرخش وضعی را دارد؛ یک روز آن تنها ۹ ساعت و ۵۵ دقیقه است.",
+                    "قمر گانیمد مشتری از سیاره عطارد بزرگ‌تر است."
+                ],
+                art: svgArtworks.jupiter,
+                diameterMeters: 1.398e8
+            },
+            {
+                id: "europa",
+                category: "solar",
+                categoryName: "سیاره‌ها، قمرها و خورشید",
+                title: "قمر اروپا (Europa)",
+                englishName: "Europa (Moon of Jupiter)",
+                subtitle: "دنیای اقیانوسی یخ‌زده و یکی از بهترین نامزدهای حیات فرازمینی",
+                summary: "کوچک‌ترین قمر از چهار قمر گالیله‌ای مشتری که زیر پوسته یخی ۱۵ تا ۲۵ کیلومتری خود، اقیانوسی عظیم از آب شور مایع را پنهان کرده است.",
+                deepDive: "گرانش عظیم مشتری و کشمکش گرانشی با قمرهای همسایه (آیو و گانیمد) باعث ایجاد «گرمایش کشندی» در درون اروپا می‌شود. این گرما از یخ زدن کامل اقیانوس زیرسطحی جلوگیری کرده و احتمالاً چشمه های گرمابی در کف اقیانوس ایجاد می‌کند که می‌توانند میزبان حیات میکروبی باشند.",
+                specs: [
+                    { label: "قطر", value: "۳,۱۲۱ کیلومتر (کمی کوچک‌تر از ماه)" },
+                    { label: "جرم", value: "۴.۸ × ۱۰²² کیلوگرم" },
+                    { label: "دمای سطح", value: "-۱۶۰ درجه سانتی‌گراد" },
+                    { label: "فاصله تا مشتری", value: "۶۷۱,۰۰۰ کیلومتر" },
+                    { label: "ساختار", value: "پوسته یخی، اقیانوس مایع، هسته سنگی" },
+                    { label: "حجم آب", value: "بیش از ۲ برابر تمام اقیانوس‌های زمین" }
+                ],
+                facts: [
+                    "سطح اروپا صاف‌ترین سطح در میان تمام اجرام جامد منظومه شمسی است.",
+                    "ماموریت Europa Clipper ناسا برای بررسی دقیق قابلیت سکونت این قمر طراحی شده است."
+                ],
+                art: svgArtworks.europa,
+                diameterMeters: 3.121e6
+            },
+            {
+                id: "saturn",
+                category: "solar",
+                categoryName: "سیاره‌ها، قمرها و خورشید",
+                title: "زحل / کیوان (Saturn)",
+                englishName: "Saturn",
+                subtitle: "نگین منظومه شمسی با باشکوه‌ترین سامانه حلقه‌ای",
+                summary: "دومین سیاره بزرگ منظومه شمسی که به خاطر حلقه‌های خیره‌کننده‌اش از میلیاردها قطعه یخ و سنگ شهرت جهانی دارد.",
+                deepDive: "حلقه‌های زحل تا فاصله ۲۸۲,۰۰۰ کیلومتری از سیاره گسترده شده‌اند، اما ضخامت عمودی آن‌ها به طرز شگفت‌انگیزی کم و در حدود ۱۰ تا ۳۰ متر است! زحل همچنین دارای بیشترین تعداد قمر شناخته شده در منظومه شمسی (بیش از ۱۴۵ قمر) است که تیتان و انسلادوس مشهورترین آن‌ها هستند.",
+                specs: [
+                    { label: "قطر", value: "۱۱۶,۴۶۰ کیلومتر (۹.۱ برابر زمین)" },
+                    { label: "جرم", value: "۵.۶۸ × ۱۰²⁶ کیلوگرم (۹۵ زمین)" },
+                    { label: "دمای ابرها", value: "-۱۴۰ درجه سانتی‌گراد" },
+                    { label: "فاصله از خورشید", value: "۱.۴۳ میلیارد کیلومتر (9.5 AU)" },
+                    { label: "چگالی میانگین", value: "۰.۶۸۷ گرم/سانتی‌متر مکعب (سبک‌تر از آب)" },
+                    { label: "تعداد قمرها", value: "۱۴۶ قمر تایید شده" }
+                ],
+                facts: [
+                    "اگر اقیانوسی به اندازه کافی بزرگ وجود داشت، زحل روی آب شناور می‌ماند!",
+                    "در قطب شمال زحل یک طوفان جت‌استریم عجیب به شکل یک شش‌ضلعی هندسی منظم وجود دارد."
+                ],
+                art: svgArtworks.saturn,
+                diameterMeters: 1.164e8
+            },
+            {
+                id: "titan",
+                category: "solar",
+                categoryName: "سیاره‌ها، قمرها و خورشید",
+                title: "قمر تیتان (Titan)",
+                englishName: "Titan (Moon of Saturn)",
+                subtitle: "تنها قمر دارای جو غلیظ و دریاچه‌های مایع در سطح",
+                summary: "بزرگ‌ترین قمر زحل که از سیاره عطارد بزرگ‌تر است و همانند زمین دارای چرخه آب‌وهوایی، ابر، باران، رودخانه و دریا است؛ اما به جای آب، متان و اتان مایع در آن جریان دارد.",
+                deepDive: "جو تیتان عمدتاً از نیتروژن (۹۵٪) و متان تشکیل شده و فشار سطحی آن ۱.۴۵ برابر فشار جو زمین است. کاوشگر هویگنس در سال ۲۰۰۵ بر سطح تیتان فرود آمد و تصاویری از سنگریزه‌های یخی و بستر رودخانه‌های متانی ارسال کرد. تیتان آزمایشگاهی طبیعی برای مطالعه شیمی پیش‌زیستی زمین اولیه محسوب می‌شود.",
+                specs: [
+                    { label: "قطر", value: "۵,۱۴۹ کیلومتر" },
+                    { label: "جرم", value: "۱.۳۴ × ۱۰²³ کیلوگرم" },
+                    { label: "دمای سطح", value: "-۱۷۹ درجه سانتی‌گراد" },
+                    { label: "فاصله تا زحل", value: "۱.۲۲ میلیون کیلومتر" },
+                    { label: "ترکیب جو", value: "۹۵٪ نیتروژن، ۵٪ متان" },
+                    { label: "مایعات سطحی", value: "دریاچه‌های متان و اتان مایع" }
+                ],
+                facts: [
+                    "به دلیل گرانش کم (۱/۷ زمین) و جو غلیظ تیتان، انسان می‌تواند با بستن بال به دستانش در آسمان تیتان پرواز کند!",
+                    "تیتان پس از گانیمد، دومین قمر بزرگ کل منظومه شمسی است."
+                ],
+                art: svgArtworks.titan,
+                diameterMeters: 5.149e6
+            },
+            {
+                id: "uranus",
+                category: "solar",
+                categoryName: "سیاره‌ها، قمرها و خورشید",
+                title: "اورانوس (Uranus)",
+                englishName: "Uranus",
+                subtitle: "غول یخی فیروزه‌ای که به پهلو به دور خورشید می‌غلتد",
+                summary: "هفتمین سیاره از خورشید که به دلیل وجود گاز متان در جو بالایی‌اش (که نور قرمز را جذب می‌کند) به رنگ آبی-فیروزه‌ای آرامش‌بخش دیده می‌شود.",
+                deepDive: "عجیب‌ترین ویژگی اورانوس انحراف محوری ۹۷.۷۷ درجه‌ای آن است؛ یعنی محور چرخش آن تقریباً در صفحه مدارش خوابیده است. دانشمندان معتقدند در اوایل شکل‌گیری منظومه شمسی، برخوردی عظیم با یک پیش‌سیاره باعث واژگونی اورانوس شده است. این وضعیت باعث می‌شود هر قطب آن ۴۲ سال مداوم روز و ۴۲ سال مداوم شب باشد.",
+                specs: [
+                    { label: "قطر", value: "۵۰,۷۲۴ کیلومتر (۴ برابر زمین)" },
+                    { label: "جرم", value: "۸.۶۸ × ۱۰²⁵ کیلوگرم (۱۴.۵ زمین)" },
+                    { label: "دمای کمینه", value: "-۲۲۴ درجه سانتی‌گراد (سردترین سیاره)" },
+                    { label: "فاصله از خورشید", value: "۲.۸۷ میلیارد کیلومتر (19.2 AU)" },
+                    { label: "ترکیب داخلی", value: "یخ‌های آب، آمونیاک و متان" },
+                    { label: "تعداد قمرها", value: "۲۸ قمر (نام‌گذاری شده از آثار شکسپیر)" }
+                ],
+                facts: [
+                    "اورانوس سردترین جو سیاره‌ای را در منظومه شمسی دارد (حتی سردتر از نپتون).",
+                    "اورانوس دارای ۱۳ حلقه باریک و تیره است."
+                ],
+                art: svgArtworks.uranus,
+                diameterMeters: 5.072e7
+            },
+            {
+                id: "neptune",
+                category: "solar",
+                categoryName: "سیاره‌ها، قمرها و خورشید",
+                title: "نپتون (Neptune)",
+                englishName: "Neptune",
+                subtitle: "دورترین سیاره منظومه شمسی با طوفان‌های مافوق صوت",
+                summary: "هشتمین سیاره از خورشید و اولین سیاره‌ای که پیش از مشاهده مستقیم با تلسکوپ، وجودش از طریق محاسبات ریاضی پیش‌بینی شد.",
+                deepDive: "نپتون با وجود دریافت انرژی بسیار کم از خورشید، شدیدترین بادهای منظومه شمسی را با سرعتی بیش از ۲,۱۰۰ کیلومتر در ساعت دارد. قمر بزرگ آن، تریتون، در جهت مخالف چرخش نپتون حرکت می‌کند و نشان می‌دهد که یک جرم اسیر شده از کمربند کویپر است.",
+                specs: [
+                    { label: "قطر", value: "۴۹,۲۴۴ کیلومتر (۳.۹ برابر زمین)" },
+                    { label: "جرم", value: "۱.۰۲ × ۱۰²⁶ کیلوگرم (۱۷ زمین)" },
+                    { label: "دمای ابرها", value: "-۲۱۴ درجه سانتی‌گراد" },
+                    { label: "فاصله از خورشید", value: "۴.۵ میلیارد کیلومتر (30.1 AU)" },
+                    { label: "مدت یک سال", value: "۱۶۵ سال زمینی" },
+                    { label: "تعداد قمرها", value: "۱۶ قمر (بزرگ‌ترین: تریتون)" }
+                ],
+                facts: [
+                    "نپتون از زمان کشفش در سال ۱۸۴۶ تا سال ۲۰۱۱ تنها یک بار مدار خود به دور خورشید را کامل کرد.",
+                    "فشار و دمای بالا در اعماق نپتون احتمالاً باعث بارش الماس به سمت هسته سیاره می‌شود."
+                ],
+                art: svgArtworks.neptune,
+                diameterMeters: 4.924e7
+            },
+            {
+                id: "pluto",
+                category: "solar",
+                categoryName: "سیاره‌ها، قمرها و خورشید",
+                title: "پلوتو و کمربند کویپر (Pluto & Kuiper Belt)",
+                englishName: "Pluto / Kuiper Belt Object",
+                subtitle: "بزرگ‌ترین جرم شناخته شده در کمربند کویپر و دنیای یخ‌های نیتروژنی",
+                summary: "پلوتو مشهورترین سیاره کوتوله منظومه شمسی است که در منطقه یخی کمربند کویپر فراتر از مدار نپتون قرار دارد و دارای کوه‌های یخی و یخچال‌های نیتروژنی است.",
+                deepDive: "کمربند کویپر حلقه‌ای عظیم از اجرام یخی در فاصله ۳۰ تا ۵۵ واحد نجومی از خورشید است. کاوشگر نیوهورایزنز در سال ۲۰۱۵ از کنار پلوتو عبور کرد و منطقه‌ای قلبی‌شکل به نام «تومبا رجیو» (Tombaugh Regio) را کشف کرد که از یخ نیتروژن و مونوکسید کربن تشکیل شده و از نظر زمین‌شناسی فعال است.",
+                specs: [
+                    { label: "قطر پلوتو", value: "۲,۳۷۶ کیلومتر (کوچک‌تر از ماه زمین)" },
+                    { label: "جرم", value: "۱.۳ × ۱۰²² کیلوگرم (۰.۰۰۲ زمین)" },
+                    { label: "دمای سطح", value: "-۲۲۹ درجه سانتی‌گراد" },
+                    { label: "فاصله از خورشید", value: "۳۰ تا ۴۹ واحد نجومی (مدار بیضوی)" },
+                    { label: "مدت یک سال", value: "۲۴۸ سال زمینی" },
+                    { label: "بزرگ‌ترین قمر", value: "شارون (نصف اندازه پلوتو)" }
+                ],
+                facts: [
+                    "پلوتو و قمرش شارون به قدری به هم نزدیک و هم‌اندازه هستند که به دور یک نقطه مشترک در فضای بین خودشان می‌چرخند.",
+                    "مساحت کل سطح پلوتو کمی از مساحت کشور روسیه کوچک‌تر است."
+                ],
+                art: svgArtworks.pluto,
+                diameterMeters: 2.376e6
+            },
+
+            // --- دسته ۲: ستاره‌ها، سحابی‌ها و کهکشان‌ها ---
+            {
+                id: "stellar_evolution",
+                category: "stars",
+                categoryName: "ستاره‌ها، سحابی‌ها و کهکشان‌ها",
+                title: "تکامل ستارگان (Stellar Evolution)",
+                englishName: "Life Cycle of Stars",
+                subtitle: "از تولد در ابرهای مولکولی تا مرگ باشکوه به صورت کوتوله یا ابرنواختر",
+                summary: "سرنوشت یک ستاره از لحظه تولد تنها به یک عامل بستگی دارد: جرم اولیه آن. ستارگان کم‌جرم میلیاردها سال می‌سوزند، اما ستارگان پرجرم سریع و انفجاری زندگی می‌کنند.",
+                deepDive: "ستارگان در تعادل بین دو نیرو زندگی می‌کنند: گرانش که می‌خواهد ستاره را به داخل مچاله کند و فشار تابشی ناشی از همجوشی هسته‌ای که آن را به بیرون هل می‌دهد. ستارگان هم‌جرم خورشید پس از مرحله غول سرخ به کوتوله سفید تبدیل می‌شوند؛ اما ستارگان با جرم بیش از ۸ برابر خورشید، در انفجاری مهیب به نام «ابرنواختر» (Supernova) منفجر شده و عناصر سنگین (طلا، آهن، اکسیژن) را در کیهان پراکنده می‌کنند.",
+                specs: [
+                    { label: "محل تولد", value: "ابرهای مولکولی سرد و سحابی‌ها" },
+                    { label: "مرحله اصلی", value: "رشته اصلی (همجوشی هیدروژن)" },
+                    { label: "عمر ستاره کم‌جرم", value: "۱۰ تا تریلیون‌ها سال" },
+                    { label: "عمر ستاره پرجرم", value: "چند میلیون سال" },
+                    { label: "بقایای ستاره کم‌جرم", value: "سحابی سیاره‌نما + کوتوله سفید" },
+                    { label: "بقایای ستاره پرجرم", value: "ستاره نوترونی یا سیاهچاله" }
+                ],
+                facts: [
+                    "تمام اتم‌های کلسیم در استخوان‌های ما و آهن در خون ما در قلب ستارگان باستانی ساخته شده‌اند.",
+                    "ستارگان آبی‌رنگ داغ‌ترین و کوتاه‌عمرترین ستارگان جهان هستند."
+                ],
+                art: svgArtworks.stellar_evolution,
+                diameterMeters: 1.4e9
+            },
+            {
+                id: "red_giant",
+                category: "stars",
+                categoryName: "ستاره‌ها، سحابی‌ها و کهکشان‌ها",
+                title: "غول‌های سرخ (Red Giants)",
+                englishName: "Red Giant & Supergiant Stars",
+                subtitle: "مرحله پیری و انبساط عظیم ستارگان پس از اتمام هیدروژن هسته",
+                summary: "زمانی که سوخت هیدروژن در هسته یک ستاره تمام می‌شود، هسته منقبض و داغ‌تر شده و لایه‌های بیرونی ستاره تا صدها برابر اندازه اولیه منبسط و سرد می‌شوند.",
+                deepDive: "در مرحله غول سرخ، ستاره شروع به سوزاندن هیدروژن در پوسته‌ای اطراف هسته و سپس همجوشی هلیوم به کربن و اکسیژن می‌کند. ستاره مشهور «ابط‌الجوزا» (Betelgeuse) در صورت فلکی شکارچی یک ابرغول سرخ است که اگر در مرکز منظومه شمسی قرار می‌گرفت، تا مدار سیاره مشتری را در بر می‌گرفت.",
+                specs: [
+                    { label: "دمای سطح", value: "۲,۲۰۰ تا ۳,۲۰۰ درجه کلوین (نارنجی-قرمز)" },
+                    { label: "شعاع", value: "۲۰ تا ۱,۰۰۰ برابر شعاع خورشید" },
+                    { label: "درخشندگی", value: "۱۰۰ تا ۱۰۰,۰۰۰ برابر خورشید" },
+                    { label: "نمونه مشهور", value: "ابط‌الجوزا (Betelgeuse) و دبران" },
+                    { label: "سوخت اصلی", value: "همجوشی هلیوم به کربن و اکسیژن" },
+                    { label: "مرحله بعدی", value: "سحابی سیاره‌نما یا ابرنواختر" }
+                ],
+                facts: [
+                    "با وجود دمای سطحی پایین‌تر نسبت به خورشید، غول‌های سرخ به دلیل مساحت سطح عظیمشان هزاران برابر درخشان‌ترند.",
+                    "خورشید ما حدود ۵ میلیارد سال دیگر وارد مرحله غول سرخ خواهد شد."
+                ],
+                art: svgArtworks.red_giant,
+                diameterMeters: 2.0e11
+            },
+            {
+                id: "white_dwarf",
+                category: "stars",
+                categoryName: "ستاره‌ها، سحابی‌ها و کهکشان‌ها",
+                title: "کوتوله‌های سفید (White Dwarfs)",
+                englishName: "White Dwarf Star",
+                subtitle: "هسته فشرده و داغ ستارگان مرده هم‌اندازه زمین",
+                summary: "بقایای نهایی ۹۷ درصد ستارگان کهکشان راه شیری؛ جرمی معادل خورشید که در حجمی به اندازه کره زمین فشرده شده است.",
+                deepDive: "در کوتوله سفید دیگر همجوشی هسته‌ای رخ نمی‌دهد و ستاره تنها با گرمای باقی‌مانده خود می‌درخشد. عامل جلوگیری از فروپاشی بیشتر آن، «فشار تبهگنی الکترون‌ها» (یک اثر مکانیک کوانتومی) است. حداکثر جرم ممکن برای یک کوتوله سفید «حد چاندراسخار» (۱.۴۴ برابر جرم خورشید) است.",
+                specs: [
+                    { label: "قطر", value: "حدود ۱۲,۰۰۰ کیلومتر (هم‌اندازه زمین)" },
+                    { label: "جرم", value: "۰.۵ تا ۱.۴ برابر جرم خورشید" },
+                    { label: "چگالی", value: "حدود ۱ تن بر سانتی‌متر مکعب" },
+                    { label: "دمای اولیه", value: "بیش از ۱۰۰,۰۰۰ درجه کلوین" },
+                    { label: "ترکیب", value: "کربن و اکسیژن فشرده" },
+                    { label: "سرنوشت نهایی", value: "سرد شدن طی تریلیون‌ها سال (کوتوله سیاه)" }
+                ],
+                facts: [
+                    "یک قاشق چای‌خوری از ماده کوتوله سفید حدود ۵ تا ۱۰ تن وزن دارد!",
+                    "کوتوله سفید «شباهنگ B» نزدیک‌ترین کوتوله سفید به زمین در فاصله ۸.۶ سال نوری است."
+                ],
+                art: svgArtworks.white_dwarf,
+                diameterMeters: 1.2e7
+            },
+            {
+                id: "orion_nebula",
+                category: "stars",
+                categoryName: "ستاره‌ها، سحابی‌ها و کهکشان‌ها",
+                title: "سحابی جبار (Orion Nebula / M42)",
+                englishName: "Messier 42 (M42)",
+                subtitle: "نزدیک‌ترین زایشگاه بزرگ ستاره‌ای به زمین و قابل مشاهده با چشم غیرمسلح",
+                summary: "ابری درخشان از گاز و غبار در صورت فلکی شکارچی که هزاران ستاره نوزاد و قرص‌های پیش‌سیاره‌ای در دل آن در حال شکل‌گیری هستند.",
+                deepDive: "سحابی جبار بخشی از یک مجتمع ابر مولکولی عظیم است. تابش فرابنفش شدید چهار ستاره جوان و پرجرم در مرکز آن (خوشه ذوزنقه یا Trapezium) گازهای هیدروژن اطراف را یونیزه کرده و باعث درخشش رنگارنگ و خیره‌کننده آن می‌شود.",
+                specs: [
+                    { label: "فاصله از زمین", value: "۱,۳۴۴ سال نوری" },
+                    { label: "قطر", value: "۲۴ سال نوری" },
+                    { label: "جرم", value: "حدود ۲,۰۰۰ برابر جرم خورشید" },
+                    { label: "سن", value: "حدود ۳ میلیون سال (بسیار جوان)" },
+                    { label: "تعداد ستارگان نوزاد", value: "بیش از ۲,۰۰۰ ستاره جوان" },
+                    { label: "موقعیت", value: "شمشیر صورت فلکی شکارچی (Orion)" }
+                ],
+                facts: [
+                    "سحابی جبار یکی از معدود سحابی‌هایی است که در آسمان شب حتی بدون تلسکوپ به صورت لکه‌ای مه‌آلود دیده می‌شود.",
+                    "تلسکوپ هابل بیش از ۱۵۰ قرص پیش‌سیاره‌ای (منظومه‌های شمسی در حال تولد) را در این سحابی کشف کرده است."
+                ],
+                art: svgArtworks.nebula,
+                diameterMeters: 2.27e17
+            },
+            {
+                id: "pillars_of_creation",
+                category: "stars",
+                categoryName: "ستاره‌ها، سحابی‌ها و کهکشان‌ها",
+                title: "ستون‌های آفرینش (Pillars of Creation)",
+                englishName: "Pillars of Creation in Eagle Nebula (M16)",
+                subtitle: "ستون‌های غول‌پیکر گاز و غبار کیهانی در قلب سحابی عقاب",
+                summary: "خرطوم‌های عظیمی از گاز هیدروژن مولکولی و غبار سرد که همانند مجسمه‌های کیهانی در حال زایش ستارگان جدید هستند.",
+                deepDive: "این ساختارهای نمادین که نخستین بار در سال ۱۹۹۵ توسط هابل و اخیراً با جزئیات حیرت‌انگیز فروسرخ توسط جیمز وب تصویربرداری شدند، در اثر فرسایش ناشی از بادهای ستاره‌ای و تابش فرابنفش ستارگان جوان و داغ مجاور تراش خورده‌اند.",
+                specs: [
+                    { label: "فاصله از زمین", value: "۶,۵۰۰ تا ۷,۰۰۰ سال نوری" },
+                    { label: "ارتفاع بلندترین ستون", value: "حدود ۴ تا ۵ سال نوری" },
+                    { label: "محل قرارگیری", value: "سحابی عقاب (M16) در صورت فلکی مار" },
+                    { label: "ترکیب", value: "هیدروژن مولکولی سرد و غبار کیهانی" },
+                    { label: "وضعیت", value: "در حال فرسایش تدریجی توسط تابش ستارگان" },
+                    { label: "تصویربرداری شاخص", value: "تلسکوپ‌های هابل و جیمز وب" }
+                ],
+                facts: [
+                    "طول بلندترین ستون از کل فاصله خورشید تا نزدیک‌ترین ستاره همسایه (پروکسیما قنطورس) بیشتر است!",
+                    "تصاویر فروسرخ جیمز وب توانست از میان غبارها عبور کرده و صدها ستاره قرمز نوزاد را درون ستون‌ها آشکار کند."
+                ],
+                art: svgArtworks.pillars,
+                diameterMeters: 4.5e16
+            },
+            {
+                id: "milky_way",
+                category: "stars",
+                categoryName: "ستاره‌ها، سحابی‌ها و کهکشان‌ها",
+                title: "کهکشان راه شیری (Milky Way)",
+                englishName: "The Milky Way Galaxy",
+                subtitle: "جزیره کیهانی ما؛ خانه صدها میلیارد ستاره و سیاره",
+                summary: "یک کهکشان مارپیچی میله‌ای عظیم که منظومه شمسی ما در یکی از بازوهای فرعی آن به نام «بازوی شکارچی» (Orion Arm) قرار دارد.",
+                deepDive: "راه شیری دارای چهار بازوی مارپیچی اصلی، یک برآمدگی مرکزی (Bulge) مملو از ستارگان پیر و هاله‌ای عظیم از ماده تاریک است که کهکشان را احاطه کرده است. خورشید و کل منظومه شمسی با سرعتی حدود ۸۲۸,۰۰۰ کیلومتر در ساعت به دور مرکز کهکشان می‌چرخند و هر ۲۳۰ میلیون سال یک دور کامل می‌زنند (یک سال کیهانی).",
+                specs: [
+                    { label: "قطر قرص کهکشانی", value: "۱۰۵,۷۰۰ سال نوری" },
+                    { label: "تعداد ستارگان", value: "۲۰۰ تا ۴۰۰ میلیارد ستاره" },
+                    { label: "جرم کل (با ماده تاریک)", value: "۱.۵ تریلیون برابر جرم خورشید" },
+                    { label: "سیاهچاله مرکزی", value: "کمان A* (Sagittarius A*)" },
+                    { label: "سن کهکشان", value: "۱۳.۶ میلیارد سال" },
+                    { label: "دوره چرخش خورشید", value: "۲۳۰ میلیون سال (۱ سال کیهانی)" }
+                ],
+                facts: [
+                    "از روی زمین ما راه شیری را به صورت یک نوار شیری‌رنگ در آسمان می‌بینیم چون از درون قرص تخت آن به لبه نگاه می‌کنیم.",
+                    "در مرکز کهکشان راه شیری یک سیاهچاله ابرپرجرم با جرم ۴.۳ میلیون برابر خورشید قرار دارد."
+                ],
+                art: svgArtworks.galaxy_spiral,
+                diameterMeters: 1.0e21
+            },
+            {
+                id: "andromeda",
+                category: "stars",
+                categoryName: "ستاره‌ها، سحابی‌ها و کهکشان‌ها",
+                title: "کهکشان آندرومدا (Andromeda / M31)",
+                englishName: "Messier 31 (M31)",
+                subtitle: "نزدیک‌ترین کهکشان مارپیچی بزرگ به راه شیری و همسایه در حال برخورد",
+                summary: "بزرگ‌ترین کهکشان گروه محلی با حدود یک تریلیون ستاره که دورترین جرم قابل مشاهده با چشم غیرمسلح از روی زمین است.",
+                deepDive: "آندرومدا با سرعتی حدود ۱۱۰ کیلومتر در ثانیه به سمت کهکشان راه شیری در حرکت است. حدود ۴.۵ میلیارد سال دیگر، این دو کهکشان غول‌پیکر با یکدیگر برخورد کرده و طی فرآیندی باشکوه ادغام می‌شوند تا یک کهکشان بیضوی غول‌پیکر جدید (ملقب به میلکومدا) را تشکیل دهند.",
+                specs: [
+                    { label: "فاصله از زمین", value: "۲.۵۳ میلیون سال نوری" },
+                    { label: "قطر", value: "حدود ۲۲۰,۰۰۰ سال نوری (۲ برابر راه شیری)" },
+                    { label: "تعداد ستارگان", value: "حدود ۱ تریلیون (۱,۰۰۰ میلیارد) ستاره" },
+                    { label: "نوع کهکشان", value: "مارپیچی (SA(s)b)" },
+                    { label: "زمان برخورد با راه شیری", value: "حدود ۴.۵ میلیارد سال آینده" },
+                    { label: "قدر ظاهری", value: "۳.۴ (قابل دیدن در آسمان تاریک)" }
+                ],
+                facts: [
+                    "نوری که امشب از آندرومدا می‌بینید، زمانی سفرش را آغاز کرده که انسان‌های اولیه هنوز روی زمین ظاهر نشده بودند.",
+                    "نخستین بار منجم ایرانی، عبدالرحمان صوفی رازی، در سال ۹۶۴ میلادی در کتاب «صورالکواکب» آندرومدا را به عنوان «سحابی کوچک» ثبت کرد."
+                ],
+                art: svgArtworks.galaxy_spiral,
+                diameterMeters: 2.08e21
+            },
+            {
+                id: "galaxy_clusters",
+                category: "stars",
+                categoryName: "ستاره‌ها، سحابی‌ها و کهکشان‌ها",
+                title: "خوشه‌ها و ابرخوشه‌های کهکشانی",
+                englishName: "Galaxy Clusters & Superclusters",
+                subtitle: "بزرگ‌ترین ساختارهای پیوسته در کیهان که توسط گرانش مهار شده‌اند",
+                summary: "کهکشان‌ها به تنهایی در فضا پراکنده نیستند؛ بلکه در گروه‌ها، خوشه‌هایی با هزاران کهکشان و ابرخوشه‌هایی به وسعت صدها میلیون سال نوری سازمان‌دهی شده‌اند.",
+                deepDive: "بین کهکشان‌های یک خوشه، فضای خالی مطلق نیست؛ بلکه گازی فوق‌العاده داغ (با دمای ۱۰ تا ۱۰۰ میلیون درجه کلوین) به نام «محیط درون‌خوشه‌ای» وجود دارد که در طیف پرتو ایکس می‌درخشد. اما بیش از ۸۰ درصد جرم این خوشه‌ها را ماده تاریک نامرئی تشکیل می‌دهد.",
+                specs: [
+                    { label: "تعداد کهکشان در خوشه", value: "۱۰۰ تا چند هزار کهکشان" },
+                    { label: "ابعاد خوشه", value: "۱۰ تا ۳۰ میلیون سال نوری" },
+                    { label: "نزدیک‌ترین خوشه بزرگ", value: "خوشه سنبله (Virgo Cluster)" },
+                    { label: "ابرخوشه ما", value: "لانیاکیا (Laniakea)" },
+                    { label: "ترکیب جرم", value: "۸۵٪ ماده تاریک، ۱۲٪ گاز داغ، ۳٪ ستاره" },
+                    { label: "پدیده شاخص", value: "همگرایی گرانشی قوی (Gravitational Lensing)" }
+                ],
+                facts: [
+                    "خوشه‌های کهکشانی همانند عدسی‌های غول‌پیکر کیهانی نور کهکشان‌های دوردست پشت سر خود را خم و بزرگ‌نمایی می‌کنند.",
+                    "واژه لانیاکیا در زبان هاوایی به معنای «بهشت بی‌کران» است."
+                ],
+                art: svgArtworks.galaxy_cluster,
+                diameterMeters: 5.0e24
+            },
+
+            // --- دسته ۳: سیاهچاله‌ها و ستاره‌های نوترونی ---
+            {
+                id: "blackholes_general",
+                category: "blackholes",
+                categoryName: "سیاهچاله‌ها و ستاره‌های نوترونی",
+                title: "سیاهچاله: افق رویداد و تکینگی",
+                englishName: "Black Holes: Event Horizon & Singularity",
+                subtitle: "نواحی از فضازمان با گرانشی چنان سهمگین که حتی نور توان گریز ندارد",
+                summary: "سیاهچاله‌ها پیش‌بینی شگفت‌انگیز نظریه نسبیت عام اینشتین هستند که در آن‌ها جرم عظیمی در نقطه‌ای بی‌نهایت چگال متمرکز شده است.",
+                deepDive: "هر سیاهچاله دو بخش بنیادین دارد: ۱) «تکینگی» (Singularity) در مرکز که چگالی و انحنای فضازمان در آن بی‌نهایت می‌شود و قوانین فیزیک کنونی از کار می‌افتند. ۲) «افق رویداد» (Event Horizon) که مرز بی‌بازگشت است؛ هر چیزی که از این مرز عبور کند، برای فرار به سرعتی بیشتر از سرعت نور نیاز دارد که غیرممکن است. طبق پیش‌بینی استیون هاوکینگ، سیاهچاله‌ها کاملاً سیاه نیستند و طی بازه‌های زمانی نجومی از طریق «تابش هاوکینگ» تبخیر می‌شوند.",
+                specs: [
+                    { label: "سرعت گریز در افق رویداد", value: "۲۹۹,۷۹۲ کیلومتر بر ثانیه (سرعت نور)" },
+                    { label: "انواع اصلی", value: "ستاره‌ای، جرم متوسط، ابرپرجرم" },
+                    { label: "پدیده نزدیک افق", value: "اتساع شدید زمان و اسپاگتی‌شدن" },
+                    { label: "تابش محیطی", value: "قرص برافزایشی داغ و فواره‌های نسبیتی" },
+                    { label: "پیش‌بینی نظری", value: "آلبرت اینشتین و کارل شوارتزشیلد (۱۹۱۶)" },
+                    { label: "ساختار داخلی", value: "تکینگی مرکزی + افق رویداد" }
+                ],
+                facts: [
+                    "اگر فردی به افق رویداد سیاهچاله نزدیک شود، برای ناظر بیرونی به نظر می‌رسد که زمان برای او متوقف شده است!",
+                    "خود سیاهچاله نوری ندارد، اما گازهایی که با سرعت نزدیک به نور به دور آن می‌چرخند (قرص برافزایشی) درخشش خیره‌کننده‌ای تولید می‌کنند."
+                ],
+                art: svgArtworks.blackhole,
+                diameterMeters: 6.0e4
+            },
+            {
+                id: "sgr_a_star",
+                category: "blackholes",
+                categoryName: "سیاهچاله‌ها و ستاره‌های نوترونی",
+                title: "سیاهچاله کمان A* (Sagittarius A*)",
+                englishName: "Sagittarius A* (Sgr A*)",
+                subtitle: "سیاهچاله ابرپرجرم آرام در قلب کهکشان راه شیری",
+                summary: "هیولای گرانشی با جرم بیش از ۴ میلیون برابر خورشید در مرکز کهکشان ما که ستارگان مرکزی کهکشان با سرعت‌های سرسام‌آور به دور آن می‌چرخند.",
+                deepDive: "دانشمندان طی دهه‌ها رصد حرکت مداری ستارگانی مانند ستاره S2 (که با سرعت ۷,۶۵۰ کیلومتر بر ثانیه از کنار آن عبور می‌کند) وجود این جرم نامرئی را اثبات کردند. در می ۲۰۲۲، تلسکوپ افق رویداد (EHT) نخستین تصویر مستقیم از سایه کمان A* و حلقه گاز درخشان اطرافش را منتشر کرد.",
+                specs: [
+                    { label: "جرم", value: "۴.۳ میلیون برابر جرم خورشید" },
+                    { label: "قطر افق رویداد", value: "حدود ۲۴ میلیون کیلومتر" },
+                    { label: "فاصله از زمین", value: "۲۶,۶۷۰ سال نوری" },
+                    { label: "موقعیت", value: "مرکز کهکشان راه شیری (صورت فلکی قوس)" },
+                    { label: "وضعیت تغذیه", value: "نسبتاً آرام (در مقایسه با اختروش‌ها)" },
+                    { label: "نخستین تصویر مستقیم", value: "سال ۲۰۲۲ توسط شبکه EHT" }
+                ],
+                facts: [
+                    "کل جرم کمان A* در فضایی کوچک‌تر از مدار سیاره عطارد به دور خورشید جا گرفته است.",
+                    "کاوش این سیاهچاله جایزه نوبل فیزیک ۲۰۲۰ را برای راینهارد گنتسل و آندره‌آ گز به ارمغان آورد."
+                ],
+                art: svgArtworks.blackhole,
+                diameterMeters: 2.4e10
+            },
+            {
+                id: "m87_star",
+                category: "blackholes",
+                categoryName: "سیاهچاله‌ها و ستاره‌های نوترونی",
+                title: "سیاهچاله ابرپرجرم M87*",
+                englishName: "Messier 87* (Pōwehi)",
+                subtitle: "نخستین سیاهچاله تاریخ که تصویر مستقیم آن ثبت شد",
+                summary: "یک سیاهچاله غول‌پیکر با جرم ۶.۵ میلیارد برابر خورشید در مرکز کهکشان بیضوی عظیم M87 که فواره‌ای از پلاسما را تا ۵,۰۰۰ سال نوری به بیرون پرتاب می‌کند.",
+                deepDive: "در آوریل ۲۰۱۹، همکاری جهانی تلسکوپ افق رویداد (EHT) با ترکیب داده‌های ۸ تلسکوپ رادیویی در سراسر زمین (ساخت یک تلسکوپ مجازی به اندازه کل کره زمین)، نخستین عکس تاریخ از سایه یک سیاهچاله را منتشر کرد که کاملاً با پیش‌بینی‌های نسبیت عام مطابقت داشت.",
+                specs: [
+                    { label: "جرم", value: "۶.۵ میلیارد برابر جرم خورشید" },
+                    { label: "قطر افق رویداد", value: "حدود ۳۸ میلیارد کیلومتر (بزرگ‌تر از منظومه شمسی)" },
+                    { label: "فاصله از زمین", value: "۵۳.۵ میلیون سال نوری" },
+                    { label: "کهکشان میزبان", value: "کهکشان بیضوی غول‌پیکر M87" },
+                    { label: "طول فواره نسبیتی", value: "حدود ۵,۰۰۰ سال نوری" },
+                    { label: "نسبت جرم به Sgr A*", value: "۱,۵۰۰ برابر سنگین‌تر" }
+                ],
+                facts: [
+                    "افق رویداد M87* آنقدر بزرگ است که کل منظومه شمسی (شامل مدار پلوتو) به راحتی درون آن جا می‌شود!",
+                    "عکاسی از M87* از زمین معادل دیدن یک پرتقال روی سطح کره ماه است."
+                ],
+                art: svgArtworks.blackhole,
+                diameterMeters: 3.8e13
+            },
+            {
+                id: "neutron_stars",
+                category: "blackholes",
+                categoryName: "سیاهچاله‌ها و ستاره‌های نوترونی",
+                title: "ستاره‌های نوترونی، تپ‌اخترها و مگنتارها",
+                englishName: "Neutron Stars, Pulsars & Magnetars",
+                subtitle: "چگال‌ترین اجرام مادی کیهان؛ یک شهر با جرم دو خورشید",
+                summary: "بقایای فشرده هسته ستارگان پرجرم پس از انفجار ابرنواختری که در آن پروتون‌ها و الکترون‌ها به هم فشرده شده و به نوترون تبدیل شده‌اند.",
+                deepDive: "ستاره‌های نوترونی دارای دو گونه شگفت‌انگیز هستند: ۱) «تپ‌اخترها» (Pulsars) که با سرعتی تا صدها بار در ثانیه به دور خود می‌چرخند و پرتوهای رادیویی را همانند فانوس دریایی کیهانی به فضا می‌تابانند. ۲) «مگنتارها» (Magnetars) که دارای قوی‌ترین میدان مغناطیسی در کل کیهان (یک کوادریلیون برابر میدان مغناطیسی زمین) هستند.",
+                specs: [
+                    { label: "قطر", value: "تنها حدود ۲۰ کیلومتر (به اندازه یک شهر)" },
+                    { label: "جرم", value: "۱.۴ تا ۲.۱ برابر جرم خورشید" },
+                    { label: "چگالی", value: "۴ × ۱۰¹⁷ کیلوگرم بر متر مکعب" },
+                    { label: "سرعت چرخش تپ‌اختر", value: "تا ۷۱۶ دور در ثانیه!" },
+                    { label: "میدان مغناطیسی مگنتار", value: "۱۰¹⁵ گاوس (قوی‌ترین در کیهان)" },
+                    { label: "گرانش سطحی", value: "۲۰۰ میلیارد برابر گرانش زمین" }
+                ],
+                facts: [
+                    "یک قاشق چای‌خوری از ماده ستاره نوترونی حدود ۱ میلیارد تن (معادل وزن کوه اورست) جرم دارد!",
+                    "اگر یک مگنتار تا نصف فاصله ماه به زمین نزدیک شود، میدان مغناطیسی آن تمام کارت‌های اعتباری و حتی اتم‌های بدن انسان را از هم می‌پاشد."
+                ],
+                art: svgArtworks.neutron_star,
+                diameterMeters: 2.0e4
+            },
+            {
+                id: "gravitational_waves",
+                category: "blackholes",
+                categoryName: "سیاهچاله‌ها و ستاره‌های نوترونی",
+                title: "امواج گرانشی (Gravitational Waves)",
+                englishName: "Ripples in Spacetime",
+                subtitle: "موج‌های نامرئی در بافت فضازمان ناشی از برخورد سیاهچاله‌ها",
+                summary: "امواجی که با سرعت نور در بافت چهاربعدی فضازمان منتشر می‌شوند و در اثر شتاب گرفتن اجرام فوق‌سنگین مانند برخورد دو سیاهچاله یا دو ستاره نوترونی به وجود می‌آیند.",
+                deepDive: "آلبرت اینشتین در سال ۱۹۱۶ وجود امواج گرانشی را پیش‌بینی کرد، اما معتقد بود به قدری ضعیف‌اند که شاید هرگز آشکار نشوند. سرانجام در ۱۴ سپتامبر ۲۰۱۵، رصدخانه لیگو (LIGO) امواج ناشی از ادغام دو سیاهچاله در فاصله ۱.۳ میلیارد سال نوری را ثبت کرد و پنجره‌ای کاملاً جدید (نجوم چندپیام‌رسان) به روی کیهان گشود.",
+                specs: [
+                    { label: "سرعت انتشار", value: "دقیقاً برابر با سرعت نور" },
+                    { label: "منابع اصلی", value: "ادغام سیاهچاله‌ها و ستاره‌های نوترونی" },
+                    { label: "نخستین آشکارسازی", value: "۱۴ سپتامبر ۲۰۱۵ (رویداد GW150914)" },
+                    { label: "آشکارسازهای شاخص", value: "LIGO (آمریکا)، Virgo (اروپا)، KAGRA" },
+                    { label: "میزان تغییر طول در زمین", value: "۱/۱۰,۰۰۰ عرض یک پروتون!" },
+                    { label: "دست‌آورد علمی", value: "اثبات منشأ تولید طلا و پلاتین در برخورد نوترونی" }
+                ],
+                facts: [
+                    "در لحظه برخورد دو سیاهچاله در رویداد GW150914، انرژی آزاد شده در کسری از ثانیه از نور تمام ستارگان جهان قابل مشاهده بیشتر بود!",
+                    "برخورد دو ستاره نوترونی (کیلونوا) عامل اصلی تولید فلزات سنگینی مانند طلا و پلاتین در کیهان است."
+                ],
+                art: svgArtworks.grav_waves,
+                diameterMeters: 1.0e25
+            },
+
+            // --- دسته ۴: نظریه‌های شکل‌گیری و تحول کیهان ---
+            {
+                id: "big_bang",
+                category: "cosmology",
+                categoryName: "نظریه‌های شکل‌گیری و تحول کیهان",
+                title: "مهبانگ / بیگ‌بنگ و تورم کیهانی",
+                englishName: "The Big Bang & Cosmic Inflation",
+                subtitle: "آغاز زمان، فضا و ماده از حالتی بی‌نهایت داغ و چگال",
+                summary: "نظریه استاندارد کیهان‌شناسی که توضیح می‌دهد کیهان حدود ۱۳.۸ میلیارد سال پیش از حالتی فوق‌العاده داغ و متراکم آغاز شد و از آن زمان تاکنون در حال انبساط است.",
+                deepDive: "در کسری از ثانیه پس از آغاز (۱۰⁻³⁶ تا ۱۰⁻³² ثانیه)، کیهان دوره‌ای از انبساط نمایی فوق‌سریع به نام «تورم کیهانی» (Cosmic Inflation) را تجربه کرد که ابعاد آن را دست‌کم ۱۰²⁶ برابر بزرگ‌تر کرد. تورم توضیح می‌دهد چرا جهان در مقیاس بزرگ همگن و تخت است و افت‌وخیزهای کوانتومی آن بذر اولیه شکل‌گیری کهکشان‌ها شدند. بیگ‌بنگ انفجاری در درون فضا نبود، بلکه انبساط خودِ فضا در همه نقاط به طور هم‌زمان بود.",
+                specs: [
+                    { label: "سن دقیق کیهان", value: "۱۳.۷۸۷ ± ۰.۰۲۰ میلیارد سال" },
+                    { label: "آغاز تورم کیهانی", value: "۱۰⁻³⁶ ثانیه پس از بیگ‌بنگ" },
+                    { label: "دمای ۳ دقیقه اول", value: "حدود ۱ میلیارد درجه کلوین" },
+                    { label: "هسته‌زایی اولیه", value: "تولید ۷۵٪ هیدروژن و ۲۵٪ هلیوم" },
+                    { label: "شواهد اصلی", value: "قانون هابل، تابش CMB و فراوانی عناصر سبک" },
+                    { label: "نظریه‌پردازان پیشگام", value: "ژرژ لومتر، ادوین هابل، آلن گوث" }
+                ],
+                facts: [
+                    "بیگ‌بنگ مرکز جغرافیایی ندارد؛ هر نقطه در کیهان می‌تواند مرکز انبساط تلقی شود.",
+                    "در ۳ دقیقه اول پس از بیگ‌بنگ، تمام هیدروژن و بخش اعظم هلیوم موجود در کیهان امروز ساخته شد."
+                ],
+                art: svgArtworks.big_bang,
+                diameterMeters: 8.8e26
+            },
+            {
+                id: "cmb",
+                category: "cosmology",
+                categoryName: "نظریه‌های شکل‌گیری و تحول کیهان",
+                title: "تابش زمینه کیهانی (CMB)",
+                englishName: "Cosmic Microwave Background",
+                subtitle: "نخستین نور کیهان و عکس نوزادی جهان در سن ۳۸۰,۰۰۰ سالگی",
+                summary: "تابش الکترومغناطیسی ضعیفی در محدوده امواج مایکروویو که سراسر کیهان را به طور یکنواخت پر کرده و یادگار حرارتی دوران اولیه جهان است.",
+                deepDive: "تا ۳۸۰,۰۰۰ سال پس از بیگ‌بنگ، کیهان سوپ داغ و کدری از پلاسما بود که فوتون‌های نور نمی‌توانستند آزادانه در آن حرکت کنند. با سرد شدن جهان تا دمای ۳,۰۰۰ درجه کلوین، الکترون‌ها و پروتون‌ها به هم پیوستند و نخستین اتم‌های خنثی شکل گرفتند (دوران بازترکیب). در این لحظه کیهان شفاف شد و نخستین نور آزاد شد. انبساط کیهان طی ۱۳.۸ میلیارد سال طول موج این نور را کشیده و دمای آن را به ۲.۷۲۵ کلوین رسانده است.",
+                specs: [
+                    { label: "سن جهان هنگام انتشار", value: "۳۸۰,۰۰۰ سال پس از بیگ‌بنگ" },
+                    { label: "دمای کنونی تابش", value: "۲.۷۲۵ کلوین (-۲۷۰.۴۲°C)" },
+                    { label: "نوسانات دمایی", value: "۱ قسمت در ۱۰۰,۰۰۰ (بذر کهکشان‌ها)" },
+                    { label: "کشف تصادفی", value: "۱۹۶۵ توسط پنزیاس و ویلسون" },
+                    { label: "ماهواره‌های نقشه‌بردار", value: "COBE، WMAP و تلسکوپ فضایی پلانک" },
+                    { label: "طیف تابش", value: "کامل‌ترین طیف جسم سیاه در طبیعت" }
+                ],
+                facts: [
+                    "حدود ۱ درصد از برفک‌های تلویزیون‌های آنالوگ قدیمی ناشی از دریافت همین امواج باستانی بیگ‌بنگ است!",
+                    "نقشه ماهواره پلانک از CMB نشان داد که هندسه کلی کیهان کاملاً تخت (اقلیدسی) است."
+                ],
+                art: svgArtworks.cmb,
+                diameterMeters: 8.8e26
+            },
+            {
+                id: "dark_matter",
+                category: "cosmology",
+                categoryName: "نظریه‌های شکل‌گیری و تحول کیهان",
+                title: "ماده تاریک (Dark Matter)",
+                englishName: "Dark Matter",
+                subtitle: "چسب نامرئی کیهان که از متلاشی شدن کهکشان‌ها جلوگیری می‌کند",
+                summary: "نوعی ماده ناشناخته و نامرئی که نور ساطع یا جذب نمی‌کند، اما از طریق اثرات گرانشی قدرتمندش بر حرکت کهکشان‌ها و خم کردن نور شناخته می‌شود.",
+                deepDive: "در دهه ۱۹۷۰، اخترشناس ورا روبین متوجه شد که ستارگان لبه‌های بیرونی کهکشان‌ها با سرعتی بسیار بیشتر از آنچه جرم ستارگان مرئی اجازه می‌دهد می‌چرخند؛ بدون وجود هاله‌ای عظیم از ماده نامرئی، کهکشان‌ها باید از هم می‌پاشیدند. ماده تاریک حدود ۲۷ درصد کل محتوای کیهان (و ۸۵ درصد کل ماده جهان) را تشکیل می‌دهد.",
+                specs: [
+                    { label: "سهم از کل کیهان", value: "حدود ۲۷ درصد" },
+                    { label: "نسبت به ماده معمولی", value: "حدود ۵ برابر بیشتر از ماده مرئی" },
+                    { label: "برهم‌کنش", value: "فقط گرانش (بدون برهم‌کنش الکترومغناطیسی)" },
+                    { label: "شواهد رصدی", value: "منحنی چرخش کهکشان‌ها، خوشه گلوله، CMB" },
+                    { label: "نامزدهای ذره‌ای", value: "WIMPs، آکسیون‌ها (Axions)، نوترینوهای عقیم" },
+                    { label: "نقش کیهانی", value: "داربست گرانشی برای شکل‌گیری کهکشان‌ها" }
+                ],
+                facts: [
+                    "در هر ثانیه میلیاردها ذره ماده تاریک بدون هیچ برخوردی از بدن شما و کل کره زمین عبور می‌کنند.",
+                    "ماده معمولی (ستاره‌ها، سیاره‌ها و انسان‌ها) تنها ۵ درصد کل کیهان را تشکیل می‌دهند!"
+                ],
+                art: svgArtworks.dark_matter,
+                diameterMeters: 1.0e26
+            },
+            {
+                id: "dark_energy",
+                category: "cosmology",
+                categoryName: "نظریه‌های شکل‌گیری و تحول کیهان",
+                title: "انرژی تاریک (Dark Energy)",
+                englishName: "Dark Energy & Accelerating Expansion",
+                subtitle: "نیروی مرموز دافعه‌ای که انبساط کیهان را شتاب می‌بخشد",
+                summary: "بزرگ‌ترین راز فیزیک مدرن؛ انرژی ذاتی بافت فضا که حدود ۶۸ درصد کل کیهان را تشکیل می‌دهد و بر گرانش غلبه کرده و کهکشان‌ها را با سرعت فزاینده از هم دور می‌کند.",
+                deepDive: "تا سال ۱۹۹۸ دانشمندان تصور می‌کردند گرانش تمام ماده کیهان باید سرعت انبساط جهان را کند کند. اما رصد ابرنواخترهای دوردست نوع Ia نشان داد که انبساط کیهان نه تنها کند نشده، بلکه حدود ۵ میلیارد سال پیش شتاب گرفته است. ساده‌ترین توضیح برای انرژی تاریک «ثابت کیهان‌شناسی» (Λ) اینشتین یا انرژی خلاء کوانتومی است.",
+                specs: [
+                    { label: "سهم از کل کیهان", value: "حدود ۶۸ درصد" },
+                    { label: "سال کشف", value: "۱۹۹۸ (برنده نوبل فیزیک ۲۰۱۱)" },
+                    { label: "رفتار فیزیکی", value: "فشار منفی و ایجاد دافعه در مقیاس بزرگ" },
+                    { label: "تغییر چگالی با انبساط", value: "ثابت می‌ماند (با افزایش فضا، بیشتر می‌شود)" },
+                    { label: "تلسکوپ‌های کاوشگر", value: "تلسکوپ فضایی اقلیدس (Euclid) و نانسی گریس رومن" },
+                    { label: "مدل استاندارد", value: "مدل کیهان‌شناسی Lambda-CDM" }
+                ],
+                facts: [
+                    "انرژی تاریک در مقیاس‌های کوچک (مانند منظومه شمسی یا درون کهکشان راه شیری) اثری ندارد و تنها در فواصل بین‌کهکشانی عمل می‌کند.",
+                    "با ادامه تسلط انرژی تاریک، در آینده بسیار دور کهکشان‌های خارج از گروه محلی از افق دید ما ناپدید خواهند شد."
+                ],
+                art: svgArtworks.observable_universe,
+                diameterMeters: 8.8e26
+            },
+            {
+                id: "ultimate_fate",
+                category: "cosmology",
+                categoryName: "نظریه‌های شکل‌گیری و تحول کیهان",
+                title: "سرنوشت نهایی کیهان (انجماد، گسست یا رمبش بزرگ)",
+                englishName: "Ultimate Fate of the Universe",
+                subtitle: "سه سناریوی علمی برای پایان جهان در تریلیون‌ها سال آینده",
+                summary: "آینده نهایی کیهان به نبرد کیهانی میان دو نیروی رقیب بستگی دارد: کشش رو به داخل گرانش ماده و فشار رو به بیرون انرژی تاریک.",
+                deepDive: "۱) انجماد بزرگ (Big Freeze / مرگ حرارتی): محتمل‌ترین سناریو بر اساس داده‌های فعلی؛ انبساط شتابان ادامه می‌یابد، گازهای ستاره‌ساز تمام می‌شوند، آخرین ستارگان خاموش شده، سیاهچاله‌ها تبخیر می‌شوند و کیهان به دمای نزدیک به صفر مطلق می‌رسد. ۲) گسست بزرگ (Big Rip): اگر انرژی تاریک به مرور قوی‌تر شود، ابتدا خوشه‌ها، سپس کهکشان‌ها، ستاره‌ها، سیاره‌ها و در نهایت خود اتم‌ها را از هم می‌درد. ۳) رمبش بزرگ (Big Crunch): اگر انرژی تاریک تضعیف شود، گرانش انبساط را متوقف کرده و کیهان دوباره در یک تکینگی مچاله می‌شود.",
+                specs: [
+                    { label: "سناریوی اول (محتمل‌ترین)", value: "انجماد بزرگ (Big Freeze)" },
+                    { label: "سناریوی دوم", value: "گسست بزرگ (Big Rip)" },
+                    { label: "سناریوی سوم", value: "رمبش بزرگ (Big Crunch) و جهش بزرگ" },
+                    { label: "پایان دوران ستارگان", value: "حدود ۱۰۰ تریلیون سال آینده" },
+                    { label: "تبخیر سیاهچاله‌ها", value: "حدود ۱۰¹⁰⁰ سال آینده (دوران تاریک)" },
+                    { label: "عامل تعیین‌کننده", value: "معادله حالت انرژی تاریک (پارامتر w)" }
+                ],
+                facts: [
+                    "ما اکنون در «دوران ستاره‌دار» کیهان زندگی می‌کنیم که بهترین و روشن‌ترین دوره برای شکل‌گیری حیات و تمدن‌های هوشمند است.",
+                    "در نظریه «جهش بزرگ» (Big Bounce)، رمبش بزرگ یک کیهان می‌تواند آغازگر بیگ‌بنگ کیهانی جدید باشد."
+                ],
+                art: svgArtworks.big_bang,
+                diameterMeters: 8.8e26
+            },
+
+            // --- دسته ۵: ماموریت‌های فضایی و تلسکوپ‌ها ---
+            {
+                id: "jwst",
+                category: "missions",
+                categoryName: "ماموریت‌های فضایی و تلسکوپ‌ها",
+                title: "تلسکوپ فضایی جیمز وب (JWST)",
+                englishName: "James Webb Space Telescope",
+                subtitle: "قدرتمندترین چشم فروسرخ بشر برای دیدن نخستین کهکشان‌های کیهان",
+                summary: "بزرگ‌ترین و پیشرفته‌ترین رصدخانه فضایی تاریخ با آینه طلایی ۶.۵ متری که در نقطه لاگرانژی L2 (فاصله ۱.۵ میلیون کیلومتری زمین) مستقر شده است.",
+                deepDive: "جیمز وب نور را در طول موج فروسرخ (مادون قرمز) رصد می‌کند. این ویژگی دو مزیت حیاتی دارد: اول، می‌تواند از میان ابرهای غلیظ غبار کیهانی عبور کرده و تولد ستارگان را ببیند؛ دوم، نور نخستین کهکشان‌هایی که ۱۳.۵ میلیارد سال پیش متولد شده‌اند به دلیل انبساط کیهان به محدوده فروسرخ منتقل شده و فقط وب قادر به شکار آن‌هاست. همچنین وب با طیف‌سنجی جو سیارات فراخورشیدی، به دنبال نشانه‌های حیات می‌گردد.",
+                specs: [
+                    { label: "تاریخ پرتاب", value: "۲۵ دسامبر ۲۰۲۱" },
+                    { label: "قطر آینه اصلی", value: "۶.۵ متر (۱۸ قطعه شش‌ضلعی بریلیوم با روکش طلا)" },
+                    { label: "موقعیت مداری", value: "نقطه لاگرانژی L2 (۱.۵ میلیون کیلومتری زمین)" },
+                    { label: "دمای کاری", value: "-۲۲۳ درجه سانتی‌گراد (محافظت شده با سپر ۵ لایه)" },
+                    { label: "محدوده رصد", value: "نور نارنجی تا فروسرخ میانی (۰.۶ تا ۲۸ میکرومتر)" },
+                    { label: "سازمان‌های سازنده", value: "NASA، ESA و CSA" }
+                ],
+                facts: [
+                    "حساسیت جیمز وب به قدری بالاست که می‌تواند گرمای یک زنبور عسل را در فاصله کره ماه تشخیص دهد!",
+                    "سپر خورشیدی ۵ لایه وب به اندازه یک زمین تنیس است و اختلاف دمایی بیش از ۳۰۰ درجه بین سمت خورشید و سمت تلسکوپ ایجاد می‌کند."
+                ],
+                art: svgArtworks.telescope,
+                diameterMeters: 21
+            },
+            {
+                id: "hubble",
+                category: "missions",
+                categoryName: "ماموریت‌های فضایی و تلسکوپ‌ها",
+                title: "تلسکوپ فضایی هابل (Hubble)",
+                englishName: "Hubble Space Telescope (HST)",
+                subtitle: "انقلابی‌ترین رصدخانه نجومی تاریخ که درک بشر از کیهان را دگرگون کرد",
+                summary: "تلسکوپ فضایی مستقر در مدار نزدیک زمین که بیش از سه دهه است با تصاویر خیره‌کننده خود در نور مرئی و فرابنفش، زیبایی و عظمت کیهان را به بشریت نشان داده است.",
+                deepDive: "قرار گرفتن هابل در بالای جو آشفته زمین به آن وضوح تصویری بی‌نظیر داد. هابل سن دقیق کیهان (۱۳.۸ میلیارد سال) را محاسبه کرد، وجود سیاهچاله‌های ابرپرجرم در مرکز کهکشان‌ها را تایید نمود و با تصویر معروف «میدان فراژرف هابل» نشان داد که حتی در تاریک‌ترین نقطه کوچک آسمان، هزاران کهکشان باستانی نهفته است.",
+                specs: [
+                    { label: "تاریخ پرتاب", value: "۲۴ آوریل ۱۹۹۰" },
+                    { label: "قطر آینه اصلی", value: "۲.۴ متر" },
+                    { label: "ارتفاع مدار", value: "حدود ۵۴۰ کیلومتر بالای سطح زمین" },
+                    { label: "سرعت مداری", value: "۲۷,۳۰۰ کیلومتر بر ساعت (هر ۹۵ دقیقه یک دور)" },
+                    { label: "محدوده رصد", value: "فرابنفش، نور مرئی و فروسرخ نزدیک" },
+                    { label: "تعداد رصدها", value: "بیش از ۱.۶ میلیون رصد علمی" }
+                ],
+                facts: [
+                    "هابل تنها تلسکوپ فضایی است که به گونه‌ای طراحی شد تا فضانوردان شاتل فضایی در فضا آن را تعمیر و ارتقا دهند (۵ ماموریت سرویس).",
+                    "دقت نشینه‌گیری هابل معادل ثابت نگه داشتن یک پرتو لیزر روی یک سکه در فاصله ۳۲۰ کیلومتری است."
+                ],
+                art: svgArtworks.telescope,
+                diameterMeters: 13.2
+            },
+            {
+                id: "voyager",
+                category: "missions",
+                categoryName: "ماموریت‌های فضایی و تلسکوپ‌ها",
+                title: "کاوشگرهای وویجر ۱ و ۲ (Voyager 1 & 2)",
+                englishName: "Voyager Interstellar Mission",
+                subtitle: "سفیران جاودان بشریت در فضای میان‌ستاره‌ای",
+                summary: "دوقلوهای افسانه‌ای ناسا که در سال ۱۹۷۷ برای مطالعه سیاره‌های بیرونی پرتاب شدند و اکنون به دورترین ساخته‌های دست بشر تبدیل شده‌اند که وارد فضای میان‌ستاره‌ای شده‌اند.",
+                deepDive: "با استفاده از یک چیدمان نادر سیاره‌ای که هر ۱۷۵ سال یک بار رخ می‌دهد، وویجرها از «کمک گرانشی» سیاره‌ها برای بازدید از مشتری و زحل (و برای وویجر ۲، اورانوس و نپتون) استفاده کردند. هر دو کاوشگر حامل یک «صفحه طلایی» (Golden Record) حاوی صداها، موسیقی‌ها، تصاویر و سلام به ۵۵ زبان دنیا برای تمدن‌های هوشمند احتمالی آینده هستند.",
+                specs: [
+                    { label: "تاریخ پرتاب", value: "آگوست و سپتامبر ۱۹۷۷" },
+                    { label: "فاصله کنونی وویجر ۱", value: "بیش از ۲۴.۵ میلیارد کیلومتر (بیش از ۱۶۴ AU)" },
+                    { label: "زمان رسیدن پیام رادیویی", value: "بیش از ۲۲.۵ ساعت (با سرعت نور)" },
+                    { label: "منبع انرژی", value: "مولد گرماالکتریکی رادیوایزوتوپ پلوتونیوم" },
+                    { label: "سرعت حرکت", value: "حدود ۶۱,۰۰۰ کیلومتر بر ساعت" },
+                    { label: "دستاورد تاریخی", value: "عبور از هلیوپاز و ورود به فضای میان‌ستاره‌ای" }
+                ],
+                facts: [
+                    "وویجر ۱ در سال ۱۹۹۰ به پیشنهاد کارل سیگن به عقب برگشت و عکس معروف «نقطه آبی کمرنگ» (Pale Blue Dot) را از زمین گرفت.",
+                    "حافظه کامپیوترهای وویجر حدود ۶۹ کیلوبایت است (صدها هزار برابر کمتر از یک گوشی هوشمند امروزی)!"
+                ],
+                art: svgArtworks.spacecraft,
+                diameterMeters: 3.7
+            },
+            {
+                id: "apollo_11",
+                category: "missions",
+                categoryName: "ماموریت‌های فضایی و تلسکوپ‌ها",
+                title: "ماموریت آپولو ۱۱ (Apollo 11)",
+                englishName: "Apollo 11 Lunar Landing (1969)",
+                subtitle: "نخستین فرود انسان بر سطح کره ماه؛ گامی بزرگ برای بشریت",
+                summary: "ماموریت تاریخی ناسا که در ۲۰ ژوئیه ۱۹۶۹ میلادی نخستین انسان‌ها (نیل آرمسترانگ و باز آلدرین) را بر سطح ماه فرود آورد.",
+                deepDive: "آپولو ۱۱ با موشک غول‌پیکر ساترن ۵ (قوی‌ترین موشک عملیاتی تا آن زمان) از مرکز فضایی کندی پرتاب شد. در حالی که مایکل کالینز در سفینه فرماندهی کلمبیا به دور ماه می‌چرخید، ماه‌نشین «عقاب» (Eagle) در دریای آرامش (Sea of Tranquility) فرود آمد. فضانوردان ۲۱.۵ کیلوگرم سنگ و خاک ماه را برای آزمایش‌های علمی به زمین بازگرداندند.",
+                specs: [
+                    { label: "تاریخ فرود بر ماه", value: "۲۰ ژوئیه ۱۹۶۹ (۲۹ تیر ۱۳۴۸)" },
+                    { label: "خدمه ماموریت", value: "نیل آرمسترانگ، باز آلدرین، مایکل کالینز" },
+                    { label: "محل فرود", value: "دریای آرامش (Mare Tranquillitatis)" },
+                    { label: "مدت حضور روی ماه", value: "۲۱ ساعت و ۳۶ دقیقه" },
+                    { label: "موشک پرتاب‌گر", value: "ساترن ۵ (ارتفاع ۱۱۱ متر)" },
+                    { label: "نمونه جمع‌آوری شده", value: "۲۱.۵۵ کیلوگرم سنگ و خاک ماه" }
+                ],
+                facts: [
+                    "در لحظه فرود ماه‌نشین عقاب روی ماه، تنها کمتر از ۲۵ ثانیه سوخت برای فرود باقی مانده بود!",
+                    "آینه لیزری که فضانوردان آپولو ۱۱ روی ماه قرار دادند هنوز هم برای اندازه‌گیری دقیق فاصله زمین تا ماه استفاده می‌شود."
+                ],
+                art: svgArtworks.moon,
+                diameterMeters: 9.4
+            },
+            {
+                id: "perseverance",
+                category: "missions",
+                categoryName: "ماموریت‌های فضایی و تلسکوپ‌ها",
+                title: "مریخ‌نورد استقامت (Perseverance)",
+                englishName: "Mars 2020 Perseverance Rover",
+                subtitle: "آزمایشگاه رباتیک پیشرفته در جستجوی نشانه‌های حیات باستانی در مریخ",
+                summary: "پیشرفته‌ترین مریخ‌نورد ناسا که در فوریه ۲۰۲۱ در دهانه باستانی «جزرو» (Jezero Crater) — بستر یک دریاچه خشک‌شده — فرود آمد.",
+                deepDive: "استقامت مجهز به ۲۳ دوربین، میکروفون‌های ضبط صدای باد مریخ، رادار نفوذگر به زیر سطح و دستگاه MOXIE است که برای نخستین بار توانست از جو دی‌اکسید کربن مریخ، اکسیژن تنفسی تولید کند. همچنین استقامت لوله‌های نمونه‌برداری سنگ و خاک مریخ را پر می‌کند تا در ماموریت‌های آینده به زمین بازگردانده شوند.",
+                specs: [
+                    { label: "تاریخ فرود", value: "۱۸ فوریه ۲۰۲۱" },
+                    { label: "محل فرود", value: "دهانه جزرو (Jezero Crater)" },
+                    { label: "وزن", value: "۱,۰۲۵ کیلوگرم (به اندازه یک خودرو)" },
+                    { label: "منبع انرژی", value: "باتری هسته‌ای پلوتونیوم-۲۳۸" },
+                    { label: "همراه پرنده", value: "بالگرد نبوغ (Ingenuity)" },
+                    { label: "ماموریت کلیدی", value: "اخترزیست‌شناسی و جمع‌آوری نمونه سنگ" }
+                ],
+                facts: [
+                    "بالگرد کوچک «نبوغ» (Ingenuity) که همراه استقامت بود، نخستین پرواز کنترل‌شده با موتور را در سیاره‌ای دیگر انجام داد (۷۲ پرواز موفق).",
+                    "استقامت نخستین دستگاهی است که صدای واقعی وزش باد و حرکت چرخ‌ها روی سطح مریخ را ضبط و به زمین ارسال کرد."
+                ],
+                art: svgArtworks.mars,
+                diameterMeters: 3.0
+            },
+            {
+                id: "parker_solar_probe",
+                category: "missions",
+                categoryName: "ماموریت‌های فضایی و تلسکوپ‌ها",
+                title: "کاوشگر خورشیدی پارکر (Parker Solar Probe)",
+                englishName: "NASA Parker Solar Probe",
+                subtitle: "سریع‌ترین ساخته دست بشر که به درون تاج سوزان خورشید شیرجه می‌زند",
+                summary: "فضاپیمای جسور ناسا که برای کشف راز داغ بودن تاج خورشید و منشأ بادهای خورشیدی، تا فاصله ۶.۱ میلیون کیلومتری سطح خورشید نزدیک می‌شود.",
+                deepDive: "برای تحمل حرارت وحشتناک خورشید، کاوشگر پارکر مجهز به یک سپر حرارتی کامپوزیت کربن-کربن به ضخامت ۱۱.۴ سانتی‌متر است که دمایی تا ۱,۳۷۷ درجه سانتی‌گراد را تحمل می‌کند، در حالی که ابزارهای علمی پشت سپر در دمای اتاق (حدود ۳۰ درجه) کار می‌کنند!",
+                specs: [
+                    { label: "تاریخ پرتاب", value: "۱۲ آگوست ۲۰۱۸" },
+                    { label: "نزدیک‌ترین فاصله به خورشید", value: "۶.۱ میلیون کیلومتر (درون تاج خورشید)" },
+                    { label: "بیشینه سرعت", value: "۶۹۲,۰۰۰ کیلومتر بر ساعت (سریع‌ترین شیء ساخت بشر)" },
+                    { label: "تحمل دمای سپر", value: "تا ۱,۳۷۷ درجه سانتی‌گراد" },
+                    { label: "دستاورد تاریخی", value: "نخستین فضاپیمایی که «خورشید را لمس کرد» (۲۰۲۱)" },
+                    { label: "هدف علمی", value: "بررسی بادهای خورشیدی و میدان مغناطیسی تاج" }
+                ],
+                facts: [
+                    "با سرعت ۶۹۲,۰۰۰ کیلومتر بر ساعت، کاوشگر پارکر می‌تواند فاصله تهران تا نیویورک را در کمتر از ۵۰ ثانیه طی کند!",
+                    "این نخستین فضاپیمای ناسا است که به افتخار یک دانشمند در قید حیات (دکتر یوجین پارکر، کاشف باد خورشیدی) نام‌گذاری شد."
+                ],
+                art: svgArtworks.sun,
+                diameterMeters: 3.0
+            },
+            {
+                id: "cassini",
+                category: "missions",
+                categoryName: "ماموریت‌های فضایی و تلسکوپ‌ها",
+                title: "ماموریت کاسینی-هویگنس (Cassini-Huygens)",
+                englishName: "Cassini–Huygens Mission to Saturn",
+                subtitle: "۱۳ سال کاوش شگفت‌انگیز در منظومه زحل، حلقه‌ها و قمرهای اسرارآمیزش",
+                summary: "ماموریت مشترک NASA، ESA و ASI که به مدت ۱۳ سال به دور زحل چرخید و اکتشافاتی را رقم زد که نگاه ما به قابلیت سکونت قمرهای یخی را تغییر داد.",
+                deepDive: "کاسینی فواره‌های عظیم بخار آب و مولکول‌های آلی را کشف کرد که از قطب جنوب قمر «انسلادوس» به فضا فوران می‌کنند و وجود اقیانوس زیرسطحی گرم را اثبات کرد. همچنین کاوشگر «هویگنس» را بر سطح قمر تیتان فرود آورد. در سپتامبر ۲۰۱۷، برای جلوگیری از آلوده کردن قمرهای مستعد حیات با میکروب‌های زمینی، کاسینی با شیرجه‌ای کنترل‌شده به جو زحل به ماموریت خود پایان داد.",
+                specs: [
+                    { label: "مدت ماموریت", value: "۱۹۹۷ تا ۲۰۱۷ (۱۳ سال در مدار زحل)" },
+                    { label: "تعداد تصاویر ارسالی", value: "۴۵۳,۰۴۸ تصویر علمی" },
+                    { label: "بزرگ‌ترین کشف‌ها", value: "اقیانوس انسلادوس و دریاچه‌های متانی تیتان" },
+                    { label: "فرودگر همراه", value: "کاوشگر اروپایی هویگنس (فرود روی تیتان ۲۰۰۵)" },
+                    { label: "پایان ماموریت", value: "شیرجه بزرگ (Grand Finale) به جو زحل" },
+                    { label: "سازمان‌های همکار", value: "NASA، ESA (اروپا) و ASI (ایتالیا)" }
+                ],
+                facts: [
+                    "کاسینی در طول ماموریت خود ۷ قمر جدید برای سیاره زحل کشف کرد.",
+                    "در سال ۲۰۱۳ کاسینی از پشت سایه زحل، عکس معروف «روزی که زمین لبخند زد» را ثبت کرد که در آن زمین همانند یک نقطه آبی کوچک زیر حلقه‌های زحل می‌درخشد."
+                ],
+                art: svgArtworks.saturn,
+                diameterMeters: 6.7
+            }
+        ];
+
+        // ==========================================
+        // ۴. وضعیت برنامه (State Management) و مقداردهی اولیه
+        // ==========================================
+        let currentCategory = 'all';
+        let currentSearchQuery = '';
+        let currentScaleIndex = 0;
+        let currentActiveModalItem = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initStarfield();
+            initScaleTicks();
+            updateScaleDisplay(0);
+            renderCards();
+            populateCompareSelects();
+
+            // رویداد اسلایدر مقیاس کیهانی
+            const slider = document.getElementById('cosmicScaleSlider');
+            slider.addEventListener('input', (e) => {
+                updateScaleDisplay(parseInt(e.target.value, 10));
+            });
+
+            // رویداد جستجوی زنده
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', (e) => {
+                currentSearchQuery = e.target.value.trim();
+                const clearBtn = document.getElementById('clearSearchBtn');
+                if (currentSearchQuery.length > 0) {
+                    clearBtn.classList.remove('hidden');
+                } else {
+                    clearBtn.classList.add('hidden');
+                }
+                renderCards();
+            });
+
+            // پشتیبانی از دکمه بازگشت مرورگر (History API / popstate) برای بستن مدال‌ها
+            window.addEventListener('popstate', (event) => {
+                const detailModal = document.getElementById('detailModal');
+                const compareModal = document.getElementById('compareModal');
+                
+                if (!detailModal.classList.contains('hidden')) {
+                    hideModalElement(detailModal);
+                }
+                if (!compareModal.classList.contains('hidden')) {
+                    hideModalElement(compareModal);
+                }
+            });
+
+            // بستن مدال با کلید Escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeDetailModal();
+                    closeCompareModal();
+                }
+            });
+
+            // بستن مدال با کلیک روی پس‌زمینه تیره
+            document.getElementById('detailModal').addEventListener('click', (e) => {
+                if (e.target.id === 'detailModal') closeDetailModal();
+            });
+            document.getElementById('compareModal').addEventListener('click', (e) => {
+                if (e.target.id === 'compareModal') closeCompareModal();
+            });
+        });
+
+        // ==========================================
+        // ۵. توابع نوار مقیاس لگاریتمی کیهانی
+        // ==========================================
+        function initScaleTicks() {
+            const ticksContainer = document.getElementById('scaleTicks');
+            ticksContainer.innerHTML = cosmicScaleSteps.map((step, idx) => `
+                <button onclick="setScale(${idx})" title="${step.title}" 
+                    class="scale-tick w-2 h-2 rounded-full transition-all duration-200 ${idx === 0 ? 'bg-indigo-400 scale-125' : 'bg-slate-600 hover:bg-slate-400'}">
+                </button>
+            `).join('');
+        }
+
+        function setScale(index) {
+            const slider = document.getElementById('cosmicScaleSlider');
+            slider.value = index;
+            updateScaleDisplay(index);
+        }
+
+        function stepScale(delta) {
+            const nextIndex = Math.max(0, Math.min(cosmicScaleSteps.length - 1, currentScaleIndex + delta));
+            setScale(nextIndex);
+        }
+
+        function updateScaleDisplay(index) {
+            currentScaleIndex = index;
+            const data = cosmicScaleSteps[index];
+
+            document.getElementById('scaleExponentBadge').textContent = data.exponent;
+            document.getElementById('scaleLightTime').textContent = data.lightTime;
+            document.getElementById('scaleTitle').textContent = data.title;
+            document.getElementById('scaleCategoryBadge').textContent = data.category;
+            document.getElementById('scaleDiameter').textContent = data.diameter;
+            document.getElementById('scaleRatio').textContent = data.ratio;
+            document.getElementById('scaleComparison').textContent = data.comparison;
+            document.getElementById('scaleDescription').textContent = data.description;
+
+            const visualContainer = document.getElementById('scaleVisualContainer');
+            visualContainer.innerHTML = data.art;
+
+            // به‌روزرسانی نشانگرهای زیر اسلایدر
+            const ticks = document.querySelectorAll('.scale-tick');
+            ticks.forEach((tick, i) => {
+                if (i === index) {
+                    tick.className = 'scale-tick w-2.5 h-2.5 rounded-full transition-all duration-200 bg-indigo-400 scale-125 ring-2 ring-indigo-400/40';
+                } else if (i < index) {
+                    tick.className = 'scale-tick w-2 h-2 rounded-full transition-all duration-200 bg-indigo-600/80 hover:bg-indigo-400';
+                } else {
+                    tick.className = 'scale-tick w-2 h-2 rounded-full transition-all duration-200 bg-slate-600 hover:bg-slate-400';
+                }
+            });
+        }
+
+        function openScaleLinkedEntity() {
+            const linkedId = cosmicScaleSteps[currentScaleIndex].linkedEntityId;
+            if (linkedId) {
+                openDetailModal(linkedId);
+            }
+        }
+
+        // ==========================================
+        // ۶. فیلتر دسته‌بندی، جستجو و رندر کارت‌ها
+        // ==========================================
+        function selectCategory(cat) {
+            currentCategory = cat;
+
+            // همگام‌سازی منوی کشویی موبایل
+            const mobileSelect = document.getElementById('mobileCategorySelect');
+            if (mobileSelect) mobileSelect.value = cat;
+
+            // همگام‌سازی تب‌های دسکتاپ
+            document.querySelectorAll('.cat-tab').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'cat-tab active px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-indigo-600 text-white shadow-lg shadow-indigo-600/30';
+                } else {
+                    btn.className = 'cat-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition flex items-center gap-2 bg-space-800/80 hover:bg-space-700 text-slate-300 border border-slate-700/70';
+                }
+            });
+
+            renderCards();
+        }
+
+        function clearSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.value = '';
+            currentSearchQuery = '';
+            document.getElementById('clearSearchBtn').classList.add('hidden');
+            renderCards();
+        }
+
+        function resetFilters() {
+            clearSearch();
+            selectCategory('all');
+        }
+
+        function renderCards() {
+            const grid = document.getElementById('cardsGrid');
+            const emptyState = document.getElementById('emptyState');
+            const countSpan = document.getElementById('itemsCount');
+
+            const filtered = encyclopediaData.filter(item => {
+                const matchesCat = currentCategory === 'all' || item.category === currentCategory;
+                if (!matchesCat) return false;
+
+                if (!currentSearchQuery) return true;
+                const q = currentSearchQuery.toLowerCase();
+                return (
+                    item.title.toLowerCase().includes(q) ||
+                    item.englishName.toLowerCase().includes(q) ||
+                    item.subtitle.toLowerCase().includes(q) ||
+                    item.summary.toLowerCase().includes(q) ||
+                    item.categoryName.toLowerCase().includes(q)
+                );
+            });
+
+            countSpan.textContent = filtered.length.toLocaleString('fa-IR');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(item => `
+                <article onclick="openDetailModal('${item.id}')" 
+                    class="glass-card rounded-2xl p-5 flex flex-col justify-between cursor-pointer group relative overflow-hidden">
+                    
+                    <!-- هدر کارت -->
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 text-[11px] font-medium">
+                                ${item.categoryName}
+                            </span>
+                            <span class="text-[11px] text-slate-400 font-mono dir-ltr truncate max-w-[130px]">
+                                ${item.englishName.split('/')[0]}
+                            </span>
+                        </div>
+
+                        <!-- تصویر برداری و عنوان -->
+                        <div class="flex items-center gap-4 mb-3">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-2xl bg-space-950/80 border border-slate-800 p-2 flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+                                ${item.art}
+                            </div>
+                            <div>
+                                <h3 class="text-base sm:text-lg font-bold text-white group-hover:text-indigo-300 transition-colors">
+                                    ${item.title}
+                                </h3>
+                                <p class="text-xs text-slate-400 line-clamp-2 mt-1 leading-relaxed">
+                                    ${item.subtitle}
+                                </p>
+                            </div>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-slate-300/90 line-clamp-3 leading-relaxed mb-4">
+                            ${item.summary}
+                        </p>
+                    </div>
+
+                    <!-- فوتر کارت (دو مشخصه کلیدی + دکمه مشاهده) -->
+                    <div class="pt-3 border-t border-slate-800/80 space-y-3">
+                        <div class="grid grid-cols-2 gap-2 text-[11px]">
+                            <div class="bg-space-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800/70 truncate">
+                                <span class="text-slate-400 block">${item.specs[0].label}:</span>
+                                <span class="text-slate-200 font-semibold persian-nums">${item.specs[0].value}</span>
+                            </div>
+                            <div class="bg-space-950/60 px-2.5 py-1.5 rounded-lg border border-slate-800/70 truncate">
+                                <span class="text-slate-400 block">${item.specs[1].label}:</span>
+                                <span class="text-slate-200 font-semibold persian-nums">${item.specs[1].value}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs font-semibold text-indigo-400 group-hover:text-indigo-300">
+                            <span>مطالعه پرونده علمی و شگفتی‌ها</span>
+                            <svg class="w-4 h-4 transform group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                            </svg>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // ==========================================
+        // ۷. مدیریت مدال جزئیات با History API (popstate)
+        // ==========================================
+        function openDetailModal(itemId) {
+            const item = encyclopediaData.find(d => d.id === itemId);
+            if (!item) return;
+
+            currentActiveModalItem = item;
+
+            document.getElementById('modalCategoryTag').textContent = item.categoryName;
+            document.getElementById('modalEnglishName').textContent = item.englishName;
+            document.getElementById('modalArtwork').innerHTML = item.art;
+            document.getElementById('modalTitle').textContent = item.title;
+            document.getElementById('modalSubtitle').textContent = item.subtitle;
+            document.getElementById('modalSummary').textContent = item.summary;
+            document.getElementById('modalDeepDive').textContent = item.deepDive;
+
+            // رندر مشخصات کلیدی
+            const specsGrid = document.getElementById('modalSpecsGrid');
+            specsGrid.innerHTML = item.specs.map(spec => `
+                <div class="bg-space-950/80 p-3 rounded-xl border border-slate-800">
+                    <span class="block text-[11px] text-slate-400 mb-0.5">${spec.label}</span>
+                    <span class="text-xs sm:text-sm font-bold text-slate-100 persian-nums">${spec.value}</span>
+                </div>
+            `).join('');
+
+            // رندر نکات شگفت‌انگیز
+            const factsList = document.getElementById('modalFactsList');
+            factsList.innerHTML = item.facts.map(fact => `
+                <li class="leading-relaxed">${fact}</li>
+            `).join('');
+
+            // اتصال دکمه مقایسه در مدال جزئیات
+            const compareBtn = document.getElementById('modalCompareBtn');
+            compareBtn.onclick = () => {
+                hideModalElement(document.getElementById('detailModal'));
+                openCompareModal(item.id);
+            };
+
+            const modal = document.getElementById('detailModal');
+            showModalElement(modal);
+
+            // ثبت وضعیت در History مرورگر برای پشتیبانی از دکمه بازگشت
+            try {
+                window.history.pushState({ modal: 'detail', id: itemId }, '', `#${itemId}`);
+            } catch (err) {
+                // جلوگیری از خطا در محیط‌های سندباکس محدود
+            }
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detailModal');
+            if (modal.classList.contains('hidden')) return;
+            hideModalElement(modal);
+            try {
+                if (window.location.hash) {
+                    window.history.back();
+                }
+            } catch (err) {}
+        }
+
+        function showModalElement(el) {
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function hideModalElement(el) {
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+            document.body.style.overflow = '';
+        }
+
+        // ==========================================
+        // ۸. ابزار مقایسه‌گر دو جرم فضایی
+        // ==========================================
+        function populateCompareSelects() {
+            const selectA = document.getElementById('compareSelectA');
+            const selectB = document.getElementById('compareSelectB');
+
+            const optionsHTML = encyclopediaData.map(item => `
+                <option value="${item.id}">${item.title} (${item.categoryName})</option>
+            `).join('');
+
+            selectA.innerHTML = optionsHTML;
+            selectB.innerHTML = optionsHTML;
+
+            selectA.value = 'earth';
+            selectB.value = 'jupiter';
+        }
+
+        function openCompareModal(preselectedIdA = null) {
+            if (preselectedIdA) {
+                document.getElementById('compareSelectA').value = preselectedIdA;
+                if (preselectedIdA === 'earth') {
+                    document.getElementById('compareSelectB').value = 'sun';
+                } else {
+                    document.getElementById('compareSelectB').value = 'earth';
+                }
+            }
+            renderComparison();
+            const modal = document.getElementById('compareModal');
+            showModalElement(modal);
+
+            try {
+                window.history.pushState({ modal: 'compare' }, '', '#compare');
+            } catch (err) {}
+        }
+
+        function closeCompareModal() {
+            const modal = document.getElementById('compareModal');
+            if (modal.classList.contains('hidden')) return;
+            hideModalElement(modal);
+            try {
+                if (window.location.hash === '#compare') {
+                    window.history.back();
+                }
+            } catch (err) {}
+        }
+
+        function renderComparison() {
+            const idA = document.getElementById('compareSelectA').value;
+            const idB = document.getElementById('compareSelectB').value;
+            const itemA = encyclopediaData.find(i => i.id === idA);
+            const itemB = encyclopediaData.find(i => i.id === idB);
+
+            if (!itemA || !itemB) return;
+
+            // محاسبه نسبت ابعاد بصری لگاریتمی برای نمایش مقایسه
+            const logA = Math.log10(itemA.diameterMeters || 1e7);
+            const logB = Math.log10(itemB.diameterMeters || 1e7);
+            const maxLog = Math.max(logA, logB);
+            const sizeA = Math.max(36, Math.round((logA / maxLog) * 110));
+            const sizeB = Math.max(36, Math.round((logB / maxLog) * 110));
+
+            const ratio = itemA.diameterMeters >= itemB.diameterMeters
+                ? (itemA.diameterMeters / itemB.diameterMeters)
+                : (itemB.diameterMeters / itemA.diameterMeters);
+
+            const largerName = itemA.diameterMeters >= itemB.diameterMeters ? itemA.title : itemB.title;
+            const smallerName = itemA.diameterMeters >= itemB.diameterMeters ? itemB.title : itemA.title;
+
+            let formattedRatio = '';
+            if (ratio < 1.05) {
+                formattedRatio = 'تقریباً هم‌اندازه هستند';
+            } else if (ratio < 1000) {
+                formattedRatio = `${largerName} حدود ${ratio.toLocaleString('fa-IR', { maximumFractionDigits: 1 })} برابر بزرگ‌تر از ${smallerName} است.`;
+            } else {
+                formattedRatio = `${largerName} حدود ${ratio.toExponential(2)} برابر بزرگ‌تر از ${smallerName} است.`;
+            }
+
+            const container = document.getElementById('comparisonResultContainer');
+            container.innerHTML = `
+                <!-- مقایسه بصری -->
+                <div class="bg-space-950/80 rounded-2xl p-5 border border-slate-800 text-center space-y-4">
+                    <div class="text-xs sm:text-sm font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/20 py-2 px-4 rounded-xl inline-block">
+                        📏 ${formattedRatio}
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 items-center pt-2">
+                        <div class="flex flex-col items-center gap-2">
+                            <div style="width: ${sizeA}px; height: ${sizeA}px;" class="transition-all duration-300 flex items-center justify-center">
+                                ${itemA.art}
+                            </div>
+                            <span class="text-sm font-bold text-indigo-300">${itemA.title}</span>
+                            <span class="text-[11px] text-slate-400">${itemA.categoryName}</span>
+                        </div>
+
+                        <div class="flex flex-col items-center gap-2">
+                            <div style="width: ${sizeB}px; height: ${sizeB}px;" class="transition-all duration-300 flex items-center justify-center">
+                                ${itemB.art}
+                            </div>
+                            <span class="text-sm font-bold text-purple-300">${itemB.title}</span>
+                            <span class="text-[11px] text-slate-400">${itemB.categoryName}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- جدول مقایسه مشخصات -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-space-950/60 p-4 rounded-2xl border border-indigo-500/20 space-y-2.5">
+                        <h4 class="font-bold text-indigo-300 text-sm border-b border-slate-800 pb-2">${itemA.title}</h4>
+                        ${itemA.specs.map(s => `
+                            <div class="flex justify-between gap-2 text-xs">
+                                <span class="text-slate-400">${s.label}:</span>
+                                <span class="text-slate-100 font-semibold text-left persian-nums">${s.value}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="bg-space-950/60 p-4 rounded-2xl border border-purple-500/20 space-y-2.5">
+                        <h4 class="font-bold text-purple-300 text-sm border-b border-slate-800 pb-2">${itemB.title}</h4>
+                        ${itemB.specs.map(s => `
+                            <div class="flex justify-between gap-2 text-xs">
+                                <span class="text-slate-400">${s.label}:</span>
+                                <span class="text-slate-100 font-semibold text-left persian-nums">${s.value}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // ۹. انیمیشن پس‌زمینه میدان ستارگان (Starfield Canvas)
+        // ==========================================
+        function initStarfield() {
+            const canvas = document.getElementById('starfieldCanvas');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+            let width, height;
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                createStars();
+            }
+
+            function createStars() {
+                const count = Math.min(180, Math.floor((width * height) / 8000));
+                stars = [];
+                for (let i = 0; i < count; i++) {
+                    stars.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        radius: Math.random() * 1.4 + 0.3,
+                        alpha: Math.random() * 0.8 + 0.2,
+                        speed: Math.random() * 0.15 + 0.03,
+                        twinkleSpeed: Math.random() * 0.02 + 0.005
+                    });
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                for (let s of stars) {
+                    s.y -= s.speed;
+                    if (s.y < 0) {
+                        s.y = height;
+                        s.x = Math.random() * width;
+                    }
+                    s.alpha += s.twinkleSpeed;
+                    if (s.alpha > 1 || s.alpha < 0.2) s.twinkleSpeed *= -1;
+
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
+                    ctx.fill();
+                }
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+            animate();
+        }
+    </script>
+</body>
+</html>
+```
