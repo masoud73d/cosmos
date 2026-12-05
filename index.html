@@ -371,15 +371,18 @@
 
 .concept-glass-art{overflow:visible;filter:drop-shadow(0 13px 22px rgba(0,0,0,.4))}.cosmos-card-planet .concept-glass-art{transform:scale(.96)}#modalArtwork .concept-glass-art{max-width:330px;margin:auto}
     
-        /* Header title contrast fix */
-        header h1 {
-            background: linear-gradient(100deg, #fff7cf 0%, #ffd36e 42%, #8fe7ff 100%) !important;
-            background-clip: text !important;
-            -webkit-background-clip: text !important;
-            color: #fff2c4 !important;
-            -webkit-text-fill-color: transparent !important;
-            text-shadow: 0 2px 12px rgba(255, 190, 80, .24), 0 0 22px rgba(105, 213, 255, .22) !important;
-            filter: drop-shadow(0 1px 3px rgba(0,0,0,.7));
+        /* Header title: solid high-contrast color, no transparent gradient text */
+        header #cosmosHeaderTitle,
+        header h1#cosmosHeaderTitle {
+            background: none !important;
+            background-image: none !important;
+            background-clip: border-box !important;
+            -webkit-background-clip: border-box !important;
+            color: #ffe08a !important;
+            -webkit-text-fill-color: #ffe08a !important;
+            opacity: 1 !important;
+            text-shadow: 0 1px 2px rgba(0,0,0,.95), 0 0 12px rgba(255,190,75,.38) !important;
+            filter: none !important;
         }
 </style>
 </head>
@@ -403,7 +406,7 @@
                             </svg>
                         </div>
                         <div>
-                            <h1 class="text-lg sm:text-xl font-extrabold bg-clip-text text-transparent bg-gradient-to-l from-white via-indigo-200 to-indigo-400">
+                            <h1 id="cosmosHeaderTitle" class="text-lg sm:text-xl font-extrabold">
                                 اطلس جامع کیهان
                             </h1>
                             <p class="text-[11px] sm:text-xs text-slate-400">دانشنامه تعاملی نجوم و کیهان‌شناسی</p>
