@@ -4,13 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="اطلس تعاملی نجوم و کیهان‌شناسی؛ دانشنامه اجرام آسمانی، سیاهچاله‌ها، کهکشان‌ها و ماموریت‌های فضایی همراه با ابزار مقایسه و مقیاس کیهانی.">
+    <meta name="theme-color" content="#04060e">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="اطلس جامع کیهان">
+    <meta property="og:description" content="دانشنامه تعاملی نجوم و کیهان‌شناسی از زمین تا جهان قابل مشاهده.">
     <title>دانشنامه جامع کیهان‌شناسی و نجوم | از زمین تا مرزهای جهان قابل مشاهده</title>
     <!-- بارگذاری Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- بارگذاری فونت وزیرمتن برای تایپوگرافی استاندارد و خوانای فارسی -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- فونت‌های سیستمی برای نمایش آفلاین؛ در صورت نصب وزیرمتن از همان استفاده می‌شود -->
     
     <script>
         tailwind.config = {
@@ -134,6 +137,16 @@
         /* اعداد فارسی */
         .persian-nums {
             font-variant-numeric: tabular-nums;
+        }
+
+        /* کاهش حرکت و جلوگیری از انیمیشن‌های سنگین در دستگاه‌های کم‌توان */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
@@ -1016,6 +1029,7 @@
             // --- دسته ۲: ستاره‌ها، سحابی‌ها و کهکشان‌ها ---
             {
                 id: "stellar_evolution",
+                comparisonEligible: false,
                 category: "stars",
                 categoryName: "ستاره‌ها، سحابی‌ها و کهکشان‌ها",
                 title: "تکامل ستارگان (Stellar Evolution)",
@@ -1210,6 +1224,7 @@
             // --- دسته ۳: سیاهچاله‌ها و ستاره‌های نوترونی ---
             {
                 id: "blackholes_general",
+                comparisonEligible: false,
                 category: "blackholes",
                 categoryName: "سیاهچاله‌ها و ستاره‌های نوترونی",
                 title: "سیاهچاله: افق رویداد و تکینگی",
@@ -1306,6 +1321,7 @@
             },
             {
                 id: "gravitational_waves",
+                comparisonEligible: false,
                 category: "blackholes",
                 categoryName: "سیاهچاله‌ها و ستاره‌های نوترونی",
                 title: "امواج گرانشی (Gravitational Waves)",
@@ -1332,6 +1348,7 @@
             // --- دسته ۴: نظریه‌های شکل‌گیری و تحول کیهان ---
             {
                 id: "big_bang",
+                comparisonEligible: false,
                 category: "cosmology",
                 categoryName: "نظریه‌های شکل‌گیری و تحول کیهان",
                 title: "مهبانگ / بیگ‌بنگ و تورم کیهانی",
@@ -1356,6 +1373,7 @@
             },
             {
                 id: "cmb",
+                comparisonEligible: false,
                 category: "cosmology",
                 categoryName: "نظریه‌های شکل‌گیری و تحول کیهان",
                 title: "تابش زمینه کیهانی (CMB)",
@@ -1380,6 +1398,7 @@
             },
             {
                 id: "dark_matter",
+                comparisonEligible: false,
                 category: "cosmology",
                 categoryName: "نظریه‌های شکل‌گیری و تحول کیهان",
                 title: "ماده تاریک (Dark Matter)",
@@ -1404,6 +1423,7 @@
             },
             {
                 id: "dark_energy",
+                comparisonEligible: false,
                 category: "cosmology",
                 categoryName: "نظریه‌های شکل‌گیری و تحول کیهان",
                 title: "انرژی تاریک (Dark Energy)",
@@ -1428,6 +1448,7 @@
             },
             {
                 id: "ultimate_fate",
+                comparisonEligible: false,
                 category: "cosmology",
                 categoryName: "نظریه‌های شکل‌گیری و تحول کیهان",
                 title: "سرنوشت نهایی کیهان (انجماد، گسست یا رمبش بزرگ)",
@@ -1780,6 +1801,18 @@
             selectCategory('all');
         }
 
+        function normalizeSearchText(value) {
+            return String(value ?? '')
+                .normalize('NFKC')
+                .toLocaleLowerCase('fa')
+                .replace(/[يى]/g, 'ی')
+                .replace(/ك/g, 'ک')
+                .replace(/[\u064B-\u065F\u0670]/g, '')
+                .replace(/[\u200c\u200f\u200e]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
         function renderCards() {
             const grid = document.getElementById('cardsGrid');
             const emptyState = document.getElementById('emptyState');
@@ -1790,14 +1823,14 @@
                 if (!matchesCat) return false;
 
                 if (!currentSearchQuery) return true;
-                const q = currentSearchQuery.toLowerCase();
-                return (
-                    item.title.toLowerCase().includes(q) ||
-                    item.englishName.toLowerCase().includes(q) ||
-                    item.subtitle.toLowerCase().includes(q) ||
-                    item.summary.toLowerCase().includes(q) ||
-                    item.categoryName.toLowerCase().includes(q)
-                );
+                const q = normalizeSearchText(currentSearchQuery);
+                const searchableParts = [
+                    item.title, item.englishName, item.subtitle, item.summary,
+                    item.deepDive, item.categoryName,
+                    ...(item.specs || []).flatMap(spec => [spec.label, spec.value]),
+                    ...(item.facts || [])
+                ];
+                return searchableParts.some(part => normalizeSearchText(part).includes(q));
             });
 
             countSpan.textContent = filtered.length.toLocaleString('fa-IR');
@@ -1903,10 +1936,18 @@
 
             // اتصال دکمه مقایسه در مدال جزئیات
             const compareBtn = document.getElementById('modalCompareBtn');
-            compareBtn.onclick = () => {
+            const canCompare = item.comparisonEligible !== false &&
+                Number.isFinite(Number(item.diameterMeters)) && Number(item.diameterMeters) > 0;
+            compareBtn.disabled = !canCompare;
+            compareBtn.classList.toggle('opacity-50', !canCompare);
+            compareBtn.classList.toggle('cursor-not-allowed', !canCompare);
+            compareBtn.querySelector('span').textContent = canCompare
+                ? 'مقایسه این مورد با جرم دیگر'
+                : 'برای این پدیده قطر فیزیکی مشخصی تعریف نشده';
+            compareBtn.onclick = canCompare ? () => {
                 hideModalElement(document.getElementById('detailModal'));
                 openCompareModal(item.id);
-            };
+            } : null;
 
             const modal = document.getElementById('detailModal');
             showModalElement(modal);
@@ -1949,7 +1990,12 @@
             const selectA = document.getElementById('compareSelectA');
             const selectB = document.getElementById('compareSelectB');
 
-            const optionsHTML = encyclopediaData.map(item => `
+            const comparableItems = encyclopediaData.filter(item =>
+                item.comparisonEligible !== false &&
+                Number.isFinite(Number(item.diameterMeters)) &&
+                Number(item.diameterMeters) > 0
+            );
+            const optionsHTML = comparableItems.map(item => `
                 <option value="${item.id}">${item.title} (${item.categoryName})</option>
             `).join('');
 
@@ -1962,11 +2008,11 @@
 
         function openCompareModal(preselectedIdA = null) {
             if (preselectedIdA) {
-                document.getElementById('compareSelectA').value = preselectedIdA;
-                if (preselectedIdA === 'earth') {
-                    document.getElementById('compareSelectB').value = 'sun';
-                } else {
-                    document.getElementById('compareSelectB').value = 'earth';
+                const selectable = [...document.getElementById('compareSelectA').options]
+                    .some(option => option.value === preselectedIdA);
+                if (selectable) {
+                    document.getElementById('compareSelectA').value = preselectedIdA;
+                    document.getElementById('compareSelectB').value = preselectedIdA === 'earth' ? 'sun' : 'earth';
                 }
             }
             renderComparison();
@@ -1997,19 +2043,22 @@
 
             if (!itemA || !itemB) return;
 
-            // محاسبه نسبت ابعاد بصری لگاریتمی برای نمایش مقایسه
-            const logA = Math.log10(itemA.diameterMeters || 1e7);
-            const logB = Math.log10(itemB.diameterMeters || 1e7);
+            // اندازه کارت‌ها با مقیاس لگاریتمی نمایش داده می‌شود؛ نسبت عددی پایین‌تر دقیق است.
+            const diameterA = Number(itemA.diameterMeters);
+            const diameterB = Number(itemB.diameterMeters);
+            if (!(diameterA > 0) || !(diameterB > 0)) return;
+            const logA = Math.log10(diameterA);
+            const logB = Math.log10(diameterB);
+            const minLog = Math.min(logA, logB);
             const maxLog = Math.max(logA, logB);
-            const sizeA = Math.max(36, Math.round((logA / maxLog) * 110));
-            const sizeB = Math.max(36, Math.round((logB / maxLog) * 110));
+            const logSpan = Math.max(0.000001, maxLog - minLog);
+            const sizeA = Math.round(36 + ((logA - minLog) / logSpan) * 84);
+            const sizeB = Math.round(36 + ((logB - minLog) / logSpan) * 84);
 
-            const ratio = itemA.diameterMeters >= itemB.diameterMeters
-                ? (itemA.diameterMeters / itemB.diameterMeters)
-                : (itemB.diameterMeters / itemA.diameterMeters);
+            const ratio = Math.max(diameterA, diameterB) / Math.min(diameterA, diameterB);
 
-            const largerName = itemA.diameterMeters >= itemB.diameterMeters ? itemA.title : itemB.title;
-            const smallerName = itemA.diameterMeters >= itemB.diameterMeters ? itemB.title : itemA.title;
+            const largerName = diameterA >= diameterB ? itemA.title : itemB.title;
+            const smallerName = diameterA >= diameterB ? itemB.title : itemA.title;
 
             let formattedRatio = '';
             if (ratio < 1.05) {
@@ -2028,6 +2077,7 @@
                         📏 ${formattedRatio}
                     </div>
 
+                    <p class="text-[10px] text-slate-500">اندازه نمادها در این نما لگاریتمی است و برای خوانایی مقیاس شده؛ نسبت عددی بالا از قطرهای ثبت‌شده محاسبه می‌شود.</p>
                     <div class="grid grid-cols-2 gap-4 items-center pt-2">
                         <div class="flex flex-col items-center gap-2">
                             <div style="width: ${sizeA}px; height: ${sizeA}px;" class="transition-all duration-300 flex items-center justify-center">
@@ -2080,6 +2130,9 @@
             const ctx = canvas.getContext('2d');
             let stars = [];
             let width, height;
+            let animationFrameId = null;
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let isPageVisible = document.visibilityState === 'visible';
 
             function resize() {
                 width = canvas.width = window.innerWidth;
@@ -2102,28 +2155,52 @@
                 }
             }
 
-            function animate() {
+            function drawFrame(animateStars = true) {
                 ctx.clearRect(0, 0, width, height);
-                for (let s of stars) {
-                    s.y -= s.speed;
-                    if (s.y < 0) {
-                        s.y = height;
-                        s.x = Math.random() * width;
+                for (const star of stars) {
+                    if (animateStars) {
+                        star.y -= star.speed;
+                        if (star.y < 0) {
+                            star.y = height;
+                            star.x = Math.random() * width;
+                        }
+                        star.alpha += star.twinkleSpeed;
+                        if (star.alpha > 1 || star.alpha < 0.2) star.twinkleSpeed *= -1;
                     }
-                    s.alpha += s.twinkleSpeed;
-                    if (s.alpha > 1 || s.alpha < 0.2) s.twinkleSpeed *= -1;
-
                     ctx.beginPath();
-                    ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
-                    ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha})`;
+                    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(226, 232, 240, ${star.alpha})`;
                     ctx.fill();
                 }
-                requestAnimationFrame(animate);
             }
 
-            window.addEventListener('resize', resize);
+            function animate() {
+                if (!isPageVisible || reduceMotion) {
+                    animationFrameId = null;
+                    drawFrame(false);
+                    return;
+                }
+                drawFrame(true);
+                animationFrameId = requestAnimationFrame(animate);
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                isPageVisible = document.visibilityState === 'visible';
+                if (!isPageVisible && animationFrameId !== null) {
+                    cancelAnimationFrame(animationFrameId);
+                    animationFrameId = null;
+                } else if (isPageVisible && !reduceMotion && animationFrameId === null) {
+                    animationFrameId = requestAnimationFrame(animate);
+                }
+            });
+
+            window.addEventListener('resize', () => {
+                resize();
+                if (reduceMotion || !isPageVisible) drawFrame(false);
+            });
             resize();
-            animate();
+            if (reduceMotion || !isPageVisible) drawFrame(false);
+            else animate();
         }
     </script>
 </body>
