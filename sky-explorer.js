@@ -155,7 +155,7 @@
     $("skyHeading").textContent="جهت: "+(fresh?directionName(heading):"تنظیم دستی")+" · "+Math.round(heading)+"°";
     $("skyPitch").textContent="ارتفاع دید: "+Math.round(pitch)+"°";
     if($("skyCount"))$("skyCount").textContent="ستاره و سیاره در قاب: "+visibleCount;
-    if($("skySelected"))$("skySelected").textContent=selectedStar?"انتخاب: "+selectedStar.n:"برای دیدن نام ستاره روی آن بزن";
+    if($("skySelected"))$("skySelected").textContent=selectedStar?(selectedStar.n?("انتخاب: "+selectedStar.n):("ستاره با قدر ظاهری "+selectedStar.m)):"برای دیدن نام ستاره روی آن بزن";
   }
   function draw(){
     const c=$("skyCanvas");if(!c)return;
