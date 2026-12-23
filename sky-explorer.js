@@ -94,7 +94,8 @@
   ];
   let stream=null, raf=0, heading=0, pitch=35, lat=35.7, lon=51.4;
   let sensorReady=false, manualMode=true, lastSensorAt=0, visibleCount=0, isRunning=false;
-  let orientationListener=null, absoluteOrientationListener=null, sessionId=0;\n  let showLines=true, showConstellationNames=true, showStarNames=false, selectedStar=null;
+  let orientationListener=null, absoluteOrientationListener=null, sessionId=0;
+  let showLines=true, showConstellationNames=true, showStarNames=false, selectedStar=null;
   const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   function lst(date) {
