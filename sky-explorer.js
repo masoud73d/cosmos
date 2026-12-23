@@ -164,7 +164,8 @@
         if(session!==sessionId)return;
         if(p!=="granted")msg.textContent="حسگر جهت‌یاب مجوز نگرفت؛ از دکمه‌های تنظیم دستی استفاده کن.";
       }
-    }catch(e){msg.textContent="حسگر جهت‌یاب فعال نشد؛ تنظیم دستی همچنان در دسترس است.";}
+    }catch(e){if(session!==sessionId)return;msg.textContent="حسگر جهت‌یاب فعال نشد؛ تنظیم دستی همچنان در دسترس است.";}
+    if(session!==sessionId)return;
     try{
       if(!navigator.mediaDevices?.getUserMedia)throw new Error("دوربین در این محیط در دسترس نیست.");
       stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
