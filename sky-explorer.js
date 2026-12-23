@@ -138,6 +138,10 @@
     const defs=[["−۱۵°","rotate",-15],["+۱۵°","rotate",15],["↑ ارتفاع","tilt",8],["↓ ارتفاع","tilt",-8],["مرکز‌یابی","reset",0]];
     defs.forEach(([label,kind,value])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="background:#172554e8;color:#eaf6ff;border:1px solid #93c5fd66;padding:8px 11px;border-radius:10px;font:12px Tahoma";b.addEventListener("click",()=>{manualMode=true;sensorReady=false;if(kind==="rotate")heading=(heading+value+360)%360;else if(kind==="tilt")pitch=clamp(pitch+value,-10,90);else{heading=0;pitch=35;}updateHud();});wrap.appendChild(b);});
     controls.prepend(wrap);
+    const toggles=document.createElement("div");toggles.id="skyDisplayToggles";toggles.style.cssText="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;width:100%;margin-bottom:4px";
+    const toggleDefs=[["خطوط صورت‌ها","lines"],["نام صورت‌ها","constellations"],["نام ستاره‌ها","stars"]];
+    toggleDefs.forEach(([label,key])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="background:#0b2948e8;color:#eaf6ff;border:1px solid #93c5fd66;padding:7px 10px;border-radius:10px;font:11px Tahoma";b.addEventListener("click",()=>{if(key==="lines")showLines=!showLines;else if(key==="constellations")showConstellationNames=!showConstellationNames;else showStarNames=!showStarNames;b.style.opacity=b.style.opacity==="0.55"?"1":"0.55";});toggles.appendChild(b);});
+    controls.prepend(toggles);
     const count=document.createElement("span");count.id="skyCount";count.textContent="در حال محاسبه اجرام…";count.style.cssText="background:#071225bb;border:1px solid #9ac8ff44;border-radius:12px;padding:7px 10px;color:#eaf6ff;font:12px Tahoma";$("skyHud")?.appendChild(count);
   }
   function directionName(degValue){
