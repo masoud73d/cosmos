@@ -77,18 +77,24 @@
     // Pegasus and Andromeda
     [56,57],[57,59],[59,58],[58,56],[57,60],[60,61]
   ];
-  const constellationLabels = [
-    {n:"جبار",ra:5.55,dec:0},{n:"دب اکبر",ra:12.1,dec:55.5},
-    {n:"ذات‌الکرسی",ra:0.95,dec:60.5},{n:"دجاجه",ra:20.2,dec:39.5},
-    {n:"عقرب",ra:16.7,dec:-30},{n:"اسد",ra:10.9,dec:17},
-    {n:"ثور",ra:4.9,dec:21},{n:"کلب اکبر",ra:6.9,dec:-24},
-    {n:"چنگ رومی",ra:18.8,dec:36},{n:"عقاب",ra:19.8,dec:9},
-    {n:"عوا",ra:14.5,dec:30},{n:"فرس اعظم",ra:23.2,dec:22},
-    {n:"مرأة مسلسله",ra:1.35,dec:39}
+  const constellations = [
+    {n:"جبار",stars:[0,1,2,3,4,5,6]},
+    {n:"دب اکبر",stars:[7,8,9,10,11,12,13]},
+    {n:"ذات‌الکرسی",stars:[14,15,16,17,18]},
+    {n:"دجاجه",stars:[19,20,21,22,23]},
+    {n:"عقرب",stars:[24,25,26,27,28,29]},
+    {n:"اسد",stars:[30,31,32,33,34]},
+    {n:"ثور",stars:[35,36,37,38,39]},
+    {n:"کلب اکبر",stars:[40,41,42,43,44]},
+    {n:"چنگ رومی",stars:[45,46,47]},
+    {n:"عقاب",stars:[48,49,50]},
+    {n:"عوا",stars:[51,52,53,54,55]},
+    {n:"فرس اعظم",stars:[56,57,58,59]},
+    {n:"مرأة مسلسله",stars:[57,60,61]}
   ];
   let stream=null, raf=0, heading=0, pitch=35, lat=35.7, lon=51.4;
   let sensorReady=false, manualMode=true, lastSensorAt=0, visibleCount=0, isRunning=false;
-  let orientationListener=null, absoluteOrientationListener=null, sessionId=0;
+  let orientationListener=null, absoluteOrientationListener=null, sessionId=0;\n  let showLines=true, showConstellationNames=true, showStarNames=false, selectedStar=null;
   const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   function lst(date) {
@@ -164,19 +170,20 @@
     for(let i=-2;i<=2;i++){const yy=cy+i*vf/4*h;x.beginPath();x.moveTo(0,yy);x.lineTo(w,yy);x.stroke();}
     for(let i=-2;i<=2;i++){const xx=cx+i*hf/4*w;x.beginPath();x.moveTo(xx,0);x.lineTo(xx,h);x.stroke();}
     x.setLineDash([]);x.strokeStyle="rgba(125,220,255,.48)";x.beginPath();x.moveTo(0,cy);x.lineTo(w,cy);x.stroke();x.restore();
-    // صورت‌های فلکی
-    x.save();x.lineWidth=1.35;x.strokeStyle="rgba(104,211,255,.72)";
-    lines.forEach(([a,b])=>{const A=catalog[a],B=catalog[b];if(!A||!B)return;const pa=altAz(A.ra,A.dec,now),pb=altAz(B.ra,B.dec,now);if(pa.alt<0||pb.alt<0)return;const ax=((pa.az-heading+540)%360)-180,bx=((pb.az-heading+540)%360)-180,ay=pa.alt-pitch,by=pb.alt-pitch;if(Math.abs(ax)<hf/2&&Math.abs(bx)<hf/2&&Math.abs(ay)<vf/2&&Math.abs(by)<vf/2){x.beginPath();x.moveTo(cx+ax/hf*w,cy-ay/vf*h);x.lineTo(cx+bx/hf*w,cy-by/vf*h);x.stroke();}});
-    x.restore();
-    // ستاره‌ها و سیاره‌ها با اندازه متناسب با روشنایی
-    objects.forEach(o=>{
-      const isPlanet=["Mercury","Venus","Mars","Jupiter","Saturn"].includes(o.st.n),r=isPlanet?5.8:clamp(4.8-o.st.m*.75,2,6.2);
-      x.beginPath();x.arc(o.sx,o.sy,r,0,Math.PI*2);x.fillStyle=isPlanet?"#ffc66d":"#e9f8ff";x.shadowColor=isPlanet?"#ffb84d":"#8bdcff";x.shadowBlur=isPlanet?16:9;x.fill();x.shadowBlur=0;
-      x.font=isPlanet?"bold 12px Tahoma":"11px Tahoma";x.fillStyle=isPlanet?"#ffe0a6":"#f4f8ff";x.fillText(({Mercury:"عطارد",Venus:"زهره",Mars:"مریخ",Jupiter:"مشتری",Saturn:"زحل"})[o.st.n]||o.st.n,o.sx+8,o.sy-8);
+    const project=(ra,dec)=>{const p=altAz(ra,dec,now),dx=((p.az-heading+540)%360)-180,dy=p.alt-pitch;return {x:cx+dx/hf*w,y:cy-dy/vf*h,inside:p.alt>=0&&Math.abs(dx)<=hf/2&&Math.abs(dy)<=vf/2};};
+    if(showLines){x.save();x.lineWidth=1.8;x.strokeStyle="rgba(91,205,255,.9)";x.shadowColor="#38bdf8";x.shadowBlur=5;
+      lines.forEach(([a,b])=>{const A=catalog[a],B=catalog[b];if(!A||!B)return;const pa=project(A.ra,A.dec),pb=project(B.ra,B.dec);if(pa.inside&&pb.inside){x.beginPath();x.moveTo(pa.x,pa.y);x.lineTo(pb.x,pb.y);x.stroke();}});
+      x.restore();}
+    objects.forEach(o=>{const isPlanet=["Mercury","Venus","Mars","Jupiter","Saturn"].includes(o.st.n),r=isPlanet?5.2:clamp(3.9-(o.st.m+1)*.52,1.15,4.4);
+      x.beginPath();x.arc(o.sx,o.sy,r,0,Math.PI*2);x.fillStyle=isPlanet?"#ffc66d":"#f4f8ff";x.shadowColor=isPlanet?"#ffb84d":"#b9e8ff";x.shadowBlur=isPlanet?13:(o.st.m<1.5?8:2);x.fill();x.shadowBlur=0;
+      if(showStarNames&&!isPlanet){x.font="10px Tahoma";x.fillStyle="#f8fbff";x.fillText(o.st.n,o.sx+7,o.sy-7);}
+      if(selectedStar===o.st){x.beginPath();x.arc(o.sx,o.sy,r+5,0,Math.PI*2);x.strokeStyle="#fbbf24";x.lineWidth=1.5;x.stroke();}
+      if(isPlanet){x.font="bold 11px Tahoma";x.fillStyle="#ffe0a6";x.fillText(({Mercury:"عطارد",Venus:"زهره",Mars:"مریخ",Jupiter:"مشتری",Saturn:"زحل"})[o.st.n],o.sx+8,o.sy-8);}
     });
-    // نام صورت‌های فلکی در نزدیکی مرکز تقریبی آن‌ها
-    x.font="bold 11px Tahoma";x.fillStyle="rgba(155,220,255,.9)";
-    constellationLabels.forEach(q=>{const p=altAz(q.ra,q.dec,now),dx=((p.az-heading+540)%360)-180,dy=p.alt-pitch;if(p.alt>0&&Math.abs(dx)<hf/2&&Math.abs(dy)<vf/2)x.fillText(q.n,cx+dx/hf*w+8,cy-dy/vf*h+18);});
+    if(showConstellationNames){x.save();x.font="bold 12px Tahoma";x.textAlign="center";x.lineWidth=3;x.strokeStyle="rgba(2,8,23,.9)";x.fillStyle="#9de7ff";
+      constellations.forEach(q=>{const pts=q.stars.map(i=>catalog[i]).filter(Boolean).map(st=>project(st.ra,st.dec)).filter(p=>p.inside);if(!pts.length)return;
+        const px=pts.reduce((a,p)=>a+p.x,0)/pts.length,py=pts.reduce((a,p)=>a+p.y,0)/pts.length;x.strokeText(q.n,px,py-15);x.fillText(q.n,px,py-15);});
+      x.restore();}
     x.save();x.textAlign="center";x.font="bold 13px Tahoma";x.fillStyle="#d8efff";x.fillText("شمال",cx,22);x.fillText("جنوب",cx,h-18);x.textAlign="left";x.font="11px Tahoma";x.fillStyle="#c7ddff";x.fillText("شرق",12,cy-8);x.textAlign="right";x.fillText("غرب",w-12,cy-8);x.restore();
     $("skyTime").textContent=now.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});
     updateHud();raf=requestAnimationFrame(draw);
