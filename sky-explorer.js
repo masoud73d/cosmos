@@ -287,6 +287,6 @@
     $("skyStart")?.addEventListener("click",start);
     $("skyStop")?.addEventListener("click",stop);
     $("skyModal")?.addEventListener("click",e=>{if(e.target.id==="skyModal")close();});
-    $("skyCanvas")?.addEventListener("click",e=>{const c=$("skyCanvas"),rect=c.getBoundingClientRect(),now=new Date(),w=rect.width,h=rect.height,cx=w/2,cy=h/2,hf=80,vf=58;let best=null,dist=24;[...catalog,...planets(now)].forEach(st=>{const p=altAz(st.ra,st.dec,now);if(p.alt<0)return;const dx=((p.az-heading+540)%360)-180,dy=p.alt-pitch;if(Math.abs(dx)>hf/2||Math.abs(dy)>vf/2)return;const sx=cx+dx/hf*w,sy=cy-dy/vf*h,d=Math.hypot(sx-(e.clientX-rect.left),sy-(e.clientY-rect.top));if(d<dist){dist=d;best=st;}});selectedStar=best;updateHud();});
+    $("skyCanvas")?.addEventListener("click",e=>{const c=$("skyCanvas"),rect=c.getBoundingClientRect(),now=new Date(),w=rect.width,h=rect.height,cx=w/2,cy=h/2,hf=80,vf=58;let best=null,dist=24;[...catalog,...backgroundStars,...planets(now)].forEach(st=>{const p=altAz(st.ra,st.dec,now);if(p.alt<0)return;const dx=((p.az-heading+540)%360)-180,dy=p.alt-pitch;if(Math.abs(dx)>hf/2||Math.abs(dy)>vf/2)return;const sx=cx+dx/hf*w,sy=cy-dy/vf*h,d=Math.hypot(sx-(e.clientX-rect.left),sy-(e.clientY-rect.top));if(d<dist){dist=d;best=st;}});selectedStar=best;updateHud();});
   });
 })();
