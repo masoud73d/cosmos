@@ -96,6 +96,7 @@
   let sensorReady=false, manualMode=true, lastSensorAt=0, visibleCount=0, isRunning=false;
   let orientationListener=null, absoluteOrientationListener=null, sessionId=0;
   let showLines=true, showConstellationNames=true, showStarNames=false, selectedStar=null;
+  let backgroundStars=[], preciseLines=[], catalogLoadStarted=false;
   const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   function lst(date) {
@@ -165,7 +166,7 @@
     const cameraOn=!!(v&&v.srcObject&&v.readyState>=2);
     if(!cameraOn){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"rgba(4,10,28,.98)");g.addColorStop(1,"rgba(9,24,52,.96)");x.fillStyle=g;x.fillRect(0,0,w,h);}
     const now=new Date(),hf=80,vf=58,cx=w/2,cy=h/2,objects=[];
-    [...catalog,...planets(now)].forEach(st=>{
+    [...catalog,...backgroundStars,...planets(now)].forEach(st=>{
       const p=altAz(st.ra,st.dec,now);if(p.alt<0)return;
       const dx=((p.az-heading+540)%360)-180,dy=p.alt-pitch;
       if(Math.abs(dx)>hf/2+4||Math.abs(dy)>vf/2+4)return;
@@ -178,12 +179,13 @@
     for(let i=-2;i<=2;i++){const xx=cx+i*hf/4*w;x.beginPath();x.moveTo(xx,0);x.lineTo(xx,h);x.stroke();}
     x.setLineDash([]);x.strokeStyle="rgba(125,220,255,.48)";x.beginPath();x.moveTo(0,cy);x.lineTo(w,cy);x.stroke();x.restore();
     const project=(ra,dec)=>{const p=altAz(ra,dec,now),dx=((p.az-heading+540)%360)-180,dy=p.alt-pitch;return {x:cx+dx/hf*w,y:cy-dy/vf*h,inside:p.alt>=0&&Math.abs(dx)<=hf/2&&Math.abs(dy)<=vf/2};};
-    if(showLines){x.save();x.lineWidth=1.8;x.strokeStyle="rgba(91,205,255,.9)";x.shadowColor="#38bdf8";x.shadowBlur=5;
-      lines.forEach(([a,b])=>{const A=catalog[a],B=catalog[b];if(!A||!B)return;const pa=project(A.ra,A.dec),pb=project(B.ra,B.dec);if(pa.inside&&pb.inside){x.beginPath();x.moveTo(pa.x,pa.y);x.lineTo(pb.x,pb.y);x.stroke();}});
+    if(showLines){x.save();x.lineWidth=1.55;x.strokeStyle="rgba(91,205,255,.78)";x.shadowColor="#38bdf8";x.shadowBlur=4;
+      if(preciseLines.length){preciseLines.forEach(([ra1,dec1,ra2,dec2])=>{const pa=project(ra1,dec1),pb=project(ra2,dec2);if(pa.inside&&pb.inside){x.beginPath();x.moveTo(pa.x,pa.y);x.lineTo(pb.x,pb.y);x.stroke();}});}
+      else lines.forEach(([a,b])=>{const A=catalog[a],B=catalog[b];if(!A||!B)return;const pa=project(A.ra,A.dec),pb=project(B.ra,B.dec);if(pa.inside&&pb.inside){x.beginPath();x.moveTo(pa.x,pa.y);x.lineTo(pb.x,pb.y);x.stroke();}});
       x.restore();}
     objects.forEach(o=>{const isPlanet=["Mercury","Venus","Mars","Jupiter","Saturn"].includes(o.st.n),r=isPlanet?5.2:clamp(3.9-(o.st.m+1)*.52,1.15,4.4);
       x.beginPath();x.arc(o.sx,o.sy,r,0,Math.PI*2);x.fillStyle=isPlanet?"#ffc66d":"#f4f8ff";x.shadowColor=isPlanet?"#ffb84d":"#b9e8ff";x.shadowBlur=isPlanet?13:(o.st.m<1.5?8:2);x.fill();x.shadowBlur=0;
-      if(showStarNames&&!isPlanet){x.font="10px Tahoma";x.fillStyle="#f8fbff";x.fillText(o.st.n,o.sx+7,o.sy-7);}
+      if(showStarNames&&!isPlanet&&o.st.n){x.font="10px Tahoma";x.fillStyle="#f8fbff";x.fillText(o.st.n,o.sx+7,o.sy-7);}
       if(selectedStar===o.st){x.beginPath();x.arc(o.sx,o.sy,r+5,0,Math.PI*2);x.strokeStyle="#fbbf24";x.lineWidth=1.5;x.stroke();}
       if(isPlanet){x.font="bold 11px Tahoma";x.fillStyle="#ffe0a6";x.fillText(({Mercury:"عطارد",Venus:"زهره",Mars:"مریخ",Jupiter:"مشتری",Saturn:"زحل"})[o.st.n],o.sx+8,o.sy-8);}
     });
@@ -209,6 +211,16 @@
       lastSensorAt=Date.now();
       if(h!==null)sensorReady=true;
     }
+  }
+  async function loadStarCatalogs(){
+    if(catalogLoadStarted)return;catalogLoadStarted=true;
+    try{
+      const [starsResponse,linesResponse]=await Promise.all([fetch("./sky-stars.json"),fetch("./sky-constellation-lines.json")]);
+      if(!starsResponse.ok||!linesResponse.ok)throw new Error("catalog files unavailable");
+      const starData=await starsResponse.json(),lineData=await linesResponse.json();
+      backgroundStars=(starData.stars||[]).map(([ra,dec,m,bv])=>({ra,dec,m,bv})).filter(st=>!catalog.some(n=>Math.abs(((st.ra-n.ra+12)%24)-12)*15*Math.cos(rad(st.dec))<0.08&&Math.abs(st.dec-n.dec)<0.08));
+      preciseLines=lineData.lines||[];
+    }catch(e){console.warn("Sky catalog fallback:",e);backgroundStars=[];preciseLines=[];}
   }
   async function locate(){
     if(!navigator.geolocation)return;
@@ -269,6 +281,7 @@
   function close(){stop();$("skyModal").classList.add("hidden");document.body.style.overflow="";}
   document.addEventListener("DOMContentLoaded",()=>{
     ensureControls();
+    loadStarCatalogs();
     document.querySelectorAll("#openSkyExplorer").forEach(el=>el.addEventListener("click",open));
     $("skyClose")?.addEventListener("click",close);
     $("skyStart")?.addEventListener("click",start);
