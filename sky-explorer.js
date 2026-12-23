@@ -36,7 +36,8 @@
     {n:"ذات‌الکرسی",ra:0.8,dec:58},{n:"فرس اعظم",ra:23.5,dec:22}
   ];
   let stream=null, raf=0, heading=0, pitch=35, lat=35.7, lon=51.4;
-  let sensorReady=false, manualMode=true, lastSensorAt=0, visibleCount=0, resizeObserver=null;
+  let sensorReady=false, manualMode=true, lastSensorAt=0, visibleCount=0, isRunning=false;
+  let orientationListener=null, absoluteOrientationListener=null;
   const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   function lst(date) {
@@ -86,7 +87,8 @@
     return dirs[Math.round(((degValue%360)+360)%360/45)%8];
   }
   function updateHud(){
-    $("skyHeading").textContent="جهت: "+directionName(heading)+" · "+Math.round(heading)+"°";
+    const fresh=sensorReady && Date.now()-lastSensorAt<2500;
+    $("skyHeading").textContent="جهت: "+(fresh?directionName(heading):"تنظیم دستی")+" · "+Math.round(heading)+"°";
     $("skyPitch").textContent="ارتفاع دید: "+Math.round(pitch)+"°";
     if($("skyCount"))$("skyCount").textContent="جرم قابل مشاهده در قاب: "+visibleCount;
   }
@@ -98,7 +100,7 @@
     const x=c.getContext("2d");x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
     const cameraOn=!!(v&&v.srcObject&&v.readyState>=2);
     if(!cameraOn){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"rgba(4,10,28,.98)");g.addColorStop(1,"rgba(9,24,52,.96)");x.fillStyle=g;x.fillRect(0,0,w,h);}
-    const now=new Date(),hf=90,vf=66,cx=w/2,cy=h/2,objects=[];
+    const now=new Date(),hf=80,vf=58,cx=w/2,cy=h/2,objects=[];
     [...catalog,...planets(now)].forEach(st=>{
       const p=altAz(st.ra,st.dec,now);if(p.alt<0)return;
       const dx=((p.az-heading+540)%360)-180,dy=p.alt-pitch;
@@ -128,13 +130,20 @@
     $("skyTime").textContent=now.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"});
     updateHud();raf=requestAnimationFrame(draw);
   }
-  function onOrientation(e){
-    if(!e)return;
+  function onOrientation(e, isAbsoluteEvent=false){
+    if(!e || manualMode) return;
     let h=null;
-    if(Number.isFinite(e.webkitCompassHeading))h=e.webkitCompassHeading;
-    else if(e.absolute===true&&Number.isFinite(e.alpha))h=(360-e.alpha+(screen.orientation?.angle||0))%360;
-    if(h!==null){heading=(h+360)%360;sensorReady=true;manualMode=false;lastSensorAt=Date.now();}
-    if(Number.isFinite(e.beta)){pitch=clamp(90-e.beta,-10,90);sensorReady=true;lastSensorAt=Date.now();}
+    // iOS Safari exposes a calibrated compass heading; Android exposes alpha
+    // through deviceorientationabsolute on supported devices.
+    if(Number.isFinite(e.webkitCompassHeading)) h=e.webkitCompassHeading;
+    else if((isAbsoluteEvent || e.absolute===true) && Number.isFinite(e.alpha)) h=(360-e.alpha+360)%360;
+    if(h!==null){heading=(h+360)%360;sensorReady=true;lastSensorAt=Date.now();}
+    // beta is the phone's tilt around its horizontal axis; clamp to the sky.
+    if(Number.isFinite(e.beta)){
+      pitch=clamp(90-e.beta,-10,90);
+      lastSensorAt=Date.now();
+      if(h!==null)sensorReady=true;
+    }
   }
   async function locate(){
     if(!navigator.geolocation)return;
@@ -142,8 +151,11 @@
     catch(e){$("skyLocation").textContent="موقعیت تقریبی پیش‌فرض؛ مکان‌یابی در دسترس نیست";}
   }
   async function start(){
+    if(isRunning) return;
+    isRunning=true;
     const msg=$("skyMessage");msg.textContent="در حال آماده‌سازی آسمان‌نما…";
     ensureControls();
+    manualMode=false;sensorReady=false;lastSensorAt=0;
     // درخواست حسگر باید پیش از اولین await و در همان لمس کاربر انجام شود.
     try{
       if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
@@ -160,8 +172,10 @@
       $("skyVideo").srcObject=null;
       msg.textContent="تصویر دوربین در دسترس نیست؛ نقشه مستقل آسمان فعال شد. جهت را با دکمه‌های پایین تنظیم کن.";
     }
-    window.addEventListener("deviceorientationabsolute",onOrientation,true);
-    window.addEventListener("deviceorientation",onOrientation,true);
+    absoluteOrientationListener=e=>onOrientation(e,true);
+    orientationListener=e=>onOrientation(e,false);
+    window.addEventListener("deviceorientationabsolute",absoluteOrientationListener,true);
+    window.addEventListener("deviceorientation",orientationListener,true);
     await locate();
     if(sensorReady)msg.textContent="آسمان‌نما فعال است؛ گوشی را آرام به سمت آسمان بگیر.";
     else if(!msg.textContent.includes("دوربین در دسترس نیست"))msg.textContent="حسگر جهت‌یاب پاسخ نمی‌دهد؛ با دکمه‌های چرخش و ارتفاع، نقشه را تنظیم کن.";
@@ -169,12 +183,16 @@
     cancelAnimationFrame(raf);draw();
   }
   function stop(){
-    cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
-    window.removeEventListener("deviceorientationabsolute",onOrientation,true);window.removeEventListener("deviceorientation",onOrientation,true);
-    const v=$("skyVideo");if(v)v.srcObject=null;
+    isRunning=false;
+    cancelAnimationFrame(raf);raf=0;
+    if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+    if(absoluteOrientationListener)window.removeEventListener("deviceorientationabsolute",absoluteOrientationListener,true);
+    if(orientationListener)window.removeEventListener("deviceorientation",orientationListener,true);
+    absoluteOrientationListener=null;orientationListener=null;
+    const v=$("skyVideo");if(v){v.pause?.();v.srcObject=null;}
     $("skyStart")?.classList.remove("hidden");$("skyStop")?.classList.add("hidden");
   }
-  function open(){ $("skyModal").classList.remove("hidden");document.body.style.overflow="hidden";ensureControls(); }
+  function open(){ const modal=$("skyModal");if(!modal)return;modal.classList.remove("hidden");document.body.style.overflow="hidden";ensureControls();cancelAnimationFrame(raf);draw(); }
   function close(){stop();$("skyModal").classList.add("hidden");document.body.style.overflow="";}
   document.addEventListener("DOMContentLoaded",()=>{
     ensureControls();
