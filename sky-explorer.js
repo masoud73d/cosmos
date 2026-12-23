@@ -37,7 +37,7 @@
   ];
   let stream=null, raf=0, heading=0, pitch=35, lat=35.7, lon=51.4;
   let sensorReady=false, manualMode=true, lastSensorAt=0, visibleCount=0, isRunning=false;
-  let orientationListener=null, absoluteOrientationListener=null;
+  let orientationListener=null, absoluteOrientationListener=null, sessionId=0;
   const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   function lst(date) {
@@ -153,6 +153,7 @@
   async function start(){
     if(isRunning) return;
     isRunning=true;
+    const session=++sessionId;
     const msg=$("skyMessage");msg.textContent="در حال آماده‌سازی آسمان‌نما…";
     ensureControls();
     manualMode=false;sensorReady=false;lastSensorAt=0;
@@ -160,14 +161,18 @@
     try{
       if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
         const p=await DeviceOrientationEvent.requestPermission();
+        if(session!==sessionId)return;
         if(p!=="granted")msg.textContent="حسگر جهت‌یاب مجوز نگرفت؛ از دکمه‌های تنظیم دستی استفاده کن.";
       }
     }catch(e){msg.textContent="حسگر جهت‌یاب فعال نشد؛ تنظیم دستی همچنان در دسترس است.";}
     try{
       if(!navigator.mediaDevices?.getUserMedia)throw new Error("دوربین در این محیط در دسترس نیست.");
       stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
+      if(session!==sessionId){stream.getTracks().forEach(t=>t.stop());stream=null;return;}
       $("skyVideo").srcObject=stream;await $("skyVideo").play();
+      if(session!==sessionId){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;return;}
     }catch(e){
+      if(session!==sessionId)return;
       if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
       $("skyVideo").srcObject=null;
       msg.textContent="تصویر دوربین در دسترس نیست؛ نقشه مستقل آسمان فعال شد. جهت را با دکمه‌های پایین تنظیم کن.";
@@ -177,12 +182,14 @@
     window.addEventListener("deviceorientationabsolute",absoluteOrientationListener,true);
     window.addEventListener("deviceorientation",orientationListener,true);
     await locate();
+    if(session!==sessionId)return;
     if(sensorReady)msg.textContent="آسمان‌نما فعال است؛ گوشی را آرام به سمت آسمان بگیر.";
     else if(!msg.textContent.includes("دوربین در دسترس نیست"))msg.textContent="حسگر جهت‌یاب پاسخ نمی‌دهد؛ با دکمه‌های چرخش و ارتفاع، نقشه را تنظیم کن.";
     $("skyStart").classList.add("hidden");$("skyStop").classList.remove("hidden");
     cancelAnimationFrame(raf);draw();
   }
   function stop(){
+    sessionId++;
     isRunning=false;
     cancelAnimationFrame(raf);raf=0;
     if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
