@@ -152,7 +152,7 @@
     const fresh=sensorReady && Date.now()-lastSensorAt<2500;
     $("skyHeading").textContent="جهت: "+(fresh?directionName(heading):"تنظیم دستی")+" · "+Math.round(heading)+"°";
     $("skyPitch").textContent="ارتفاع دید: "+Math.round(pitch)+"°";
-    if($("skyCount"))$("skyCount").textContent="جرم قابل مشاهده در قاب: "+visibleCount;
+    if($("skyCount"))$("skyCount").textContent="ستاره و سیاره در قاب: "+visibleCount;
   }
   function draw(){
     const c=$("skyCanvas");if(!c)return;
