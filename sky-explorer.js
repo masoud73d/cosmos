@@ -142,6 +142,7 @@
     const toggleDefs=[["خطوط صورت‌ها","lines"],["نام صورت‌ها","constellations"],["نام ستاره‌ها","stars"]];
     toggleDefs.forEach(([label,key])=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="background:#0b2948e8;color:#eaf6ff;border:1px solid #93c5fd66;padding:7px 10px;border-radius:10px;font:11px Tahoma";b.addEventListener("click",()=>{if(key==="lines")showLines=!showLines;else if(key==="constellations")showConstellationNames=!showConstellationNames;else showStarNames=!showStarNames;b.style.opacity=b.style.opacity==="0.55"?"1":"0.55";});toggles.appendChild(b);});
     controls.prepend(toggles);
+    const selected=document.createElement("span");selected.id="skySelected";selected.textContent="برای دیدن نام ستاره روی آن بزن";selected.style.cssText="background:#071225bb;border:1px solid #9ac8ff44;border-radius:12px;padding:7px 10px;color:#eaf6ff;font:12px Tahoma";$("skyHud")?.appendChild(selected);
     const count=document.createElement("span");count.id="skyCount";count.textContent="در حال محاسبه اجرام…";count.style.cssText="background:#071225bb;border:1px solid #9ac8ff44;border-radius:12px;padding:7px 10px;color:#eaf6ff;font:12px Tahoma";$("skyHud")?.appendChild(count);
   }
   function directionName(degValue){
@@ -153,6 +154,7 @@
     $("skyHeading").textContent="جهت: "+(fresh?directionName(heading):"تنظیم دستی")+" · "+Math.round(heading)+"°";
     $("skyPitch").textContent="ارتفاع دید: "+Math.round(pitch)+"°";
     if($("skyCount"))$("skyCount").textContent="ستاره و سیاره در قاب: "+visibleCount;
+    if($("skySelected"))$("skySelected").textContent=selectedStar?"انتخاب: "+selectedStar.n:"برای دیدن نام ستاره روی آن بزن";
   }
   function draw(){
     const c=$("skyCanvas");if(!c)return;
@@ -272,5 +274,6 @@
     $("skyStart")?.addEventListener("click",start);
     $("skyStop")?.addEventListener("click",stop);
     $("skyModal")?.addEventListener("click",e=>{if(e.target.id==="skyModal")close();});
+    $("skyCanvas")?.addEventListener("click",e=>{const c=$("skyCanvas"),rect=c.getBoundingClientRect(),now=new Date(),w=rect.width,h=rect.height,cx=w/2,cy=h/2,hf=80,vf=58;let best=null,dist=24;[...catalog,...planets(now)].forEach(st=>{const p=altAz(st.ra,st.dec,now);if(p.alt<0)return;const dx=((p.az-heading+540)%360)-180,dy=p.alt-pitch;if(Math.abs(dx)>hf/2||Math.abs(dy)>vf/2)return;const sx=cx+dx/hf*w,sy=cy-dy/vf*h,d=Math.hypot(sx-(e.clientX-rect.left),sy-(e.clientY-rect.top));if(d<dist){dist=d;best=st;}});selectedStar=best;updateHud();});
   });
 })();
