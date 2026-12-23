@@ -184,7 +184,7 @@
       else lines.forEach(([a,b])=>{const A=catalog[a],B=catalog[b];if(!A||!B)return;const pa=project(A.ra,A.dec),pb=project(B.ra,B.dec);if(pa.inside&&pb.inside){x.beginPath();x.moveTo(pa.x,pa.y);x.lineTo(pb.x,pb.y);x.stroke();}});
       x.restore();}
     objects.forEach(o=>{const isPlanet=["Mercury","Venus","Mars","Jupiter","Saturn"].includes(o.st.n),r=isPlanet?5.2:clamp(3.9-(o.st.m+1)*.52,1.15,4.4);
-      x.beginPath();x.arc(o.sx,o.sy,r,0,Math.PI*2);x.fillStyle=isPlanet?"#ffc66d":"#f4f8ff";x.shadowColor=isPlanet?"#ffb84d":"#b9e8ff";x.shadowBlur=isPlanet?13:(o.st.m<1.5?8:2);x.fill();x.shadowBlur=0;
+      x.beginPath();x.arc(o.sx,o.sy,r,0,Math.PI*2);const starColor=isPlanet?"#ffc66d":(Number.isFinite(o.st.bv)&&o.st.bv>0.8?"#ffd09a":(Number.isFinite(o.st.bv)&&o.st.bv<0?"#b9d9ff":"#f4f8ff"));x.fillStyle=starColor;x.shadowColor=isPlanet?"#ffb84d":starColor;x.shadowBlur=isPlanet?13:(o.st.m<1.5?8:2);x.fill();x.shadowBlur=0;
       if(showStarNames&&!isPlanet&&o.st.n){x.font="10px Tahoma";x.fillStyle="#f8fbff";x.fillText(o.st.n,o.sx+7,o.sy-7);}
       if(selectedStar===o.st){x.beginPath();x.arc(o.sx,o.sy,r+5,0,Math.PI*2);x.strokeStyle="#fbbf24";x.lineWidth=1.5;x.stroke();}
       if(isPlanet){x.font="bold 11px Tahoma";x.fillStyle="#ffe0a6";x.fillText(({Mercury:"عطارد",Venus:"زهره",Mars:"مریخ",Jupiter:"مشتری",Saturn:"زحل"})[o.st.n],o.sx+8,o.sy-8);}
